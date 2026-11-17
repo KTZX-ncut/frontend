@@ -16,3 +16,16 @@ export const publishPaper = (paperId, classroomId) => request.exam.post('/exam/p
 export const deletePaper = (paperId) => request.exam.post('/exam/paper/delete', null, { params: { paperId } })
 export const simulateScores = (data) => request.exam.post('/exam/scoresim/simulate', data)
 export const getSimResult = (params = {}) => request.exam.get('/exam/scoresim/result', { params })
+export const aiJudge = (data = {}) => request.exam.post('/exam/question/aiJudge', data)
+export const aiAnswer = (data = {}) => request.exam.post('/exam/question/aiAnswer', data)
+export const questionGenTest = (data = {}) => request.exam.post('/exam/questionGenTest/generate', data)
+/** 获取 Token 当前课堂的真实学生名单 */
+export const getAIAnswerStudents = () => request.exam.get('/exam/question/students')
+
+/** AI 模拟试卷记录：由后端持久保存题目、学生作答与评分 */
+export const getAISimulationList = (params = {}) => request.exam.get('/exam/ai-simulations', { params })
+export const createAISimulation = (data) => request.exam.post('/exam/ai-simulations', data)
+export const getAISimulationDetail = (id) => request.exam.get(`/exam/ai-simulations/${encodeURIComponent(id)}`)
+export const runAISimulation = (id, action) => request.exam.post(`/exam/ai-simulations/${encodeURIComponent(id)}/${action}`)
+export const saveAISimulationQuestions = (id, data) => request.exam.put(`/exam/ai-simulations/${encodeURIComponent(id)}/questions`, data)
+export const deleteAISimulation = (id) => request.exam.delete(`/exam/ai-simulations/${encodeURIComponent(id)}`)

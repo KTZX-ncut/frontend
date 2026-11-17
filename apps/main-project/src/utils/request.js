@@ -47,7 +47,7 @@ function createAPI(url) {
   // 构建不同端口的异步请求数据
   const axiosData = axios.create({
     baseURL: url,
-    timeout: 70000,
+    timeout: 3000000,
     transformResponse: [
       data => {
         try {

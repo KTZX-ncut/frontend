@@ -401,6 +401,18 @@ const routes = [
         name: 'PastTestManagement',
         component: () => import('../views/page/taskMgmt/prevTask/index.vue')
       },
+      //临时测试AI判题页面
+      {
+        path: pathHeader + '/exam/test/testmangt/aiJudge',
+        name:'aiJudge',
+        component: () => import('@/views/page/taskMgmt/aiJudge/index.vue')
+      },
+      {
+        path: pathHeader + '/exam/test/testmangt/aiSimulation',
+        name: 'AISimulation',
+        component: () => import('@/views/page/taskMgmt/aiSimulation/index.vue')
+      },
+      //以上为临时测试页面
       {
         path: pathHeader + '/exam/test/taskMgmt/view',
         name: 'TestManagementView',

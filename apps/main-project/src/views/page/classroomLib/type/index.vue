@@ -2,7 +2,7 @@
   <div class="course-type">
     <Header title="题库设定" :pathData="pathData" />
     <div style="margin-top: 20px" class="flex-end">
-      <el-button type="primary" @click="save()" v-if="!(privilege === 'read')">保存</el-button>
+      <el-button type="primary" @click="save()" v-if="privilege === 'write'">保存</el-button>
     </div>
     <el-table class="custom-table" ref="multipleTableRef" :data="typeList" style="width: 100%;margin-top: 20px;" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" />
@@ -19,7 +19,7 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import { ElTable, ElMessage, ElMessageBox  } from 'element-plus'
-import { classroomLibTypeList, classroomLibTypeSetStatus, classroomLibWR } from '@/api/classroomLib.js'
+import { classroomLibTypeList, classroomLibTypeSetStatus, classroomLibWR } from '@/api/questionTypes.js'
 import Header from '../../components/header/index.vue'
 import NoAccessPermission from '@/views/page/components/noAccessPermission/index.vue'
 onMounted(() => {
@@ -41,7 +41,7 @@ const pathData = [
 
 const getWR = () => {
   classroomLibWR().then(res => {
-    if (res.code === '200') {
+    if (Number(res.code) === 200) {
       privilege.value = res.data
     }
   })
@@ -65,7 +65,7 @@ const handleSelectionChange = (val) => {
 
 const getClassroomLibTypeList = () => {
   classroomLibTypeList().then(res => {
-    if (res.code === '200') {
+    if (Number(res.code) === 200) {
       typeList.value = res?.data
       console.log('multipleTableRef', multipleTableRef)
       nextTick(() => {
@@ -96,7 +96,7 @@ const save = () => {
       }
     })
     classroomLibTypeSetStatus(params).then(res => {
-      if (res.code === '200') {
+      if (Number(res.code) === 200) {
         ElMessage.success('设置成功')
         getClassroomLibTypeList()
       }

@@ -211,6 +211,8 @@ export const AppTabEnum = Object.freeze({
   CLASSROOM_QUESTION_TYPE: 'CLASSROOM_QUESTION_TYPE',
   TEST_MANAGEMENT: 'TEST_MANAGEMENT',
   TEST_PAST: 'TEST_PAST',
+  TEST_AIJUDGE:'TEST_AIJUDGE',
+  TEST_AI_SIMULATION: 'TEST_AI_SIMULATION',
   LAB_MANAGEMENT: 'LAB_MANAGEMENT',
   QUESTIONNAIRE: 'QUESTIONNAIRE',
   SCORE_LIST: 'SCORE_LIST',
@@ -288,6 +290,8 @@ export const APP_TAB_CONFIG = Object.freeze({
   [AppTabEnum.CLASSROOM_QUESTION_TYPE]: { name: '题型设定', routeName: 'ClassroomQuestionLibType' },
   [AppTabEnum.TEST_MANAGEMENT]: { name: '作业测试', routeName: 'TestManagement' },
   [AppTabEnum.TEST_PAST]: { name: '往届作业', routeName: 'PastTestManagement' },
+  [AppTabEnum.TEST_AIJUDGE]: {name: 'AI智能判题', routeName: 'aiJudge'},
+  [AppTabEnum.TEST_AI_SIMULATION]: { name: '模拟作答管理', routeName: 'AISimulation' },
   [AppTabEnum.LAB_MANAGEMENT]: { name: '实验管理', routeName: 'LabManagement' },
   [AppTabEnum.QUESTIONNAIRE]: { name: '问卷发布', routeName: 'Questionnaire' },
   [AppTabEnum.SCORE_LIST]: { name: '成绩', routeName: 'ScoreList' },
@@ -354,6 +358,7 @@ const LEGACY_MENU_URL_TO_TAB_KEY = Object.freeze({
   '/exam/classroomquelib/classroomQTS': AppTabEnum.CLASSROOM_QUESTION_TYPE,
   '/exam/test/testmangt': AppTabEnum.TEST_MANAGEMENT,
   '/exam/test/past': AppTabEnum.TEST_PAST,
+  '/exam/test/testmangt/aiSimulation': AppTabEnum.TEST_AI_SIMULATION,
   '/exam/experimental/labmangt': AppTabEnum.LAB_MANAGEMENT,
   '/exam/questionnaire': AppTabEnum.QUESTIONNAIRE,
   '/exp/scoreList': AppTabEnum.SCORE_LIST
@@ -458,7 +463,9 @@ const EXAM_QUESTION_LIB_FOR_TEACHER = group(AppMenuGroupEnum.EXAM_QUESTION_LIB, 
 
 const TEST_GROUP = group(AppMenuGroupEnum.TEST, '作业测试', [
   AppTabEnum.TEST_MANAGEMENT,
-  AppTabEnum.TEST_PAST
+  AppTabEnum.TEST_PAST,
+  AppTabEnum.TEST_AIJUDGE,
+  AppTabEnum.TEST_AI_SIMULATION
 ]);
 
 const PRACTICE_GROUP = group(AppMenuGroupEnum.PRACTICE, '实验实践', [
