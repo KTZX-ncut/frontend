@@ -19,7 +19,7 @@
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import { ElTable, ElMessage, ElMessageBox  } from 'element-plus'
-import { classroomLibTypeList, classroomLibTypeSetStatus, classroomLibWR } from '@/api/questionTypes.js'
+import { classroomLibTypeSettings as classroomLibTypeList, classroomLibTypeSave as classroomLibTypeSetStatus, classroomLibTypePrivilege as classroomLibWR } from '@/api/classroomLib.js'
 import Header from '../../components/header/index.vue'
 import NoAccessPermission from '@/views/page/components/noAccessPermission/index.vue'
 onMounted(() => {
