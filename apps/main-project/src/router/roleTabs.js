@@ -58,7 +58,7 @@
  *     - 课堂学生名单
  *   - 课程资源
  *   - 课程题库
- *   - 课堂题库（组）
+ *   - 课堂题库（组，标题跳转课堂题库页）
  *     - 题型设定
  *   - 作业测试（组）
  *     - 作业测试
@@ -97,11 +97,12 @@
  *    (4) 在 ROLE_MENU_TREE_CONFIG 对应角色数组中添加 AppTabEnum.MY_TAB
  *
  * 2. 新增一个分组（带子菜单的折叠项）：
- *    使用 group(groupKey, name, children) 创建：
+ *    使用 group(groupKey, name, children, routeTabKey?) 创建：
  *      const MY_GROUP = group('MY_GROUP_KEY', '分组名称', [
  *        AppTabEnum.CHILD_TAB_1,
  *        AppTabEnum.CHILD_TAB_2
  *      ]);
+ *    routeTabKey 可选。传入后，该分组标题可点击并跳到对应 tab 的路由。
  *    然后在 ROLE_MENU_TREE_CONFIG 对应角色数组中添加 MY_GROUP
  *
  * 3. 新增三级菜单（组内嵌套子组）：
@@ -364,7 +365,12 @@ const LEGACY_MENU_URL_TO_TAB_KEY = Object.freeze({
   '/exp/scoreList': AppTabEnum.SCORE_LIST
 });
 
-const group = (groupKey, name, children) => ({ groupKey, name, children });
+const group = (groupKey, name, children, routeTabKey) => ({
+  groupKey,
+  name,
+  children,
+  routeTabKey
+});
 
 const FORMATIVE_EVALUATION_MODEL = group(
   AppMenuGroupEnum.FORMATIVE_EVALUATION_MODEL,
@@ -472,9 +478,12 @@ const PRACTICE_GROUP = group(AppMenuGroupEnum.PRACTICE, '实验实践', [
   AppTabEnum.LAB_MANAGEMENT
 ]);
 
-const CLASSROOM_QUESTION_LIB_GROUP = group('CLASSROOM_QUESTION_LIB_GROUP', '课堂题库', [
-  AppTabEnum.CLASSROOM_QUESTION_TYPE
-]);
+const CLASSROOM_QUESTION_LIB_GROUP = group(
+  'CLASSROOM_QUESTION_LIB_GROUP',
+  '课堂题库',
+  [AppTabEnum.CLASSROOM_QUESTION_TYPE],
+  AppTabEnum.CLASSROOM_QUESTION_LIB
+);
 
 const CLASSROOM_INFO_GROUP = group('CLASSROOM_INFO_MANAGEMENT', '课堂信息管理', [
   AppTabEnum.ACADEMIC_CALENDAR,
@@ -629,12 +638,15 @@ const createMenuByGroup = (menuNode, index) => {
     .filter(Boolean)
     .sort((a, b) => (a.orderno || 0) - (b.orderno || 0));
   if (children.length === 0) return null;
+  const routeTab = menuNode.routeTabKey ? APP_TAB_CONFIG[menuNode.routeTabKey] : null;
   return {
     id: menuNode.groupKey,
     pid: '1',
     name: menuNode.name,
     orderno: index + 1,
     groupKey: menuNode.groupKey,
+    routeName: routeTab?.routeName,
+    tabKey: menuNode.routeTabKey,
     children
   };
 };
@@ -660,6 +672,7 @@ const flattenMenuTreeToTabKeys = menuTree => {
       tabKeys.push(node);
       return;
     }
+    if (node?.routeTabKey) tabKeys.push(node.routeTabKey);
     if (node?.tabKey) {
       tabKeys.push(node.tabKey);
       return;
