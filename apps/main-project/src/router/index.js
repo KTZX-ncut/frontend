@@ -366,6 +366,11 @@ const routes = [
       // 课程页
       {
         path: pathHeader + '/exam/coursequelib',
+        name: 'CourseQuestionLibPlaceholder',
+        component: () => import('../views/page/externalPagePlaceholder.vue')
+      },
+      {
+        path: pathHeader + '/exam/page-backup/course-question-lib',
         name: 'CourseQuestionLib',
         component: () => import('../views/page/courseLib/index.vue')
       },
@@ -382,6 +387,11 @@ const routes = [
       // 课堂页
       {
         path: pathHeader + '/exam/classroomquelib',
+        name: 'ClassroomQuestionLibPlaceholder',
+        component: () => import('../views/page/externalPagePlaceholder.vue')
+      },
+      {
+        path: pathHeader + '/exam/page-backup/classroom-question-lib',
         name: 'ClassroomQuestionLib',
         component: () => import('../views/page/classroomLib/index.vue')
       },
@@ -393,6 +403,11 @@ const routes = [
       // 作业测试
       {
         path: pathHeader + '/exam/test/testmangt',
+        name: 'TestManagementPlaceholder',
+        component: () => import('../views/page/externalPagePlaceholder.vue')
+      },
+      {
+        path: pathHeader + '/exam/page-backup/test-management',
         name: 'TestManagement',
         component: () => import('../views/page/taskMgmt/index.vue')
       },

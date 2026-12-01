@@ -83,7 +83,7 @@ const disabled = type === "view" ? true : false;
 const pathData = [
   {
     name: "作业管理",
-    path: "/homes/courseteacherhome/exam/test/testmangt",
+    routeName: 'TestManagement',
   },
   {
     name: "作业学生列表",
@@ -213,7 +213,7 @@ const save = () => {
       correctSubmit({ scoreMap, testId, stuId }).then((res) => {
         if (res.code === "200") {
           ElMessage.success("保存成功");
-          routes.push("/homes/courseteacherhome/exam/test/testmangt");
+          routes.push({ name: 'TestManagement' });
         }
       });
     })

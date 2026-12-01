@@ -128,7 +128,7 @@ const privilege = ref('')
 const pathData = [
   {
     name: '作业管理',
-    path: '/homes/courseteacherhome/exam/test/testmangt'
+    routeName: 'TestManagement'
   },
   {
     name: '试题组卷',
@@ -149,7 +149,7 @@ const handleAiPaper = async () => {
     const cid = (cRes.code == '200' || cRes.code === 200) ? (cRes.data?.courseId || '') : ''
     if (!cid) { ElMessage.error('无法获取课程ID'); aiPaperLoading.value = false; return }
     const res = await autoGeneratePaper({ ...aiPaperForm.value, courseId: cid })
-    if (res.code == '200' || res.code === 200) { ElMessage.success('AI组卷成功'); aiPaperVisible.value = false; router.push('/homes/courseteacherhome/exam/test/testmangt') }
+    if (res.code == '200' || res.code === 200) { ElMessage.success('AI组卷成功'); aiPaperVisible.value = false; router.push({ name: 'TestManagement' }) }
     else ElMessage.error(res.msg || '组卷失败')
   } finally { aiPaperLoading.value = false }
 }
@@ -261,7 +261,7 @@ const save = () => {
     taskSave(data).then(res => {
       if (res.code === '200') {
         ElMessage.success('保存成功')
-        router.push('/homes/courseteacherhome/exam/test/testmangt')
+        router.push({ name: 'TestManagement' })
       }
     })
     console.log('data', data)

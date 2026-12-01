@@ -59,10 +59,15 @@
  *   - 课程资源
  *   - 课程题库
  *   - 课堂题库（组）
+ *     - 课堂题库
  *     - 题型设定
  *   - 作业测试（组）
  *     - 作业测试
  *     - 往届作业
+ *   - 页面备份（组）
+ *     - 课程题库
+ *     - 课堂题库
+ *     - 作业测试
  *   - 实验实践（组）
  *     - 实验管理
  *   - 问卷发布
@@ -205,11 +210,14 @@ export const AppTabEnum = Object.freeze({
   EXTERNAL_DATA_TYPE_CREATE: 'EXTERNAL_DATA_TYPE_CREATE',
   EXTERNAL_DATA_IMPORT: 'EXTERNAL_DATA_IMPORT',
   COURSE_QUESTION_LIB: 'COURSE_QUESTION_LIB',
+  COURSE_QUESTION_LIB_PLACEHOLDER: 'COURSE_QUESTION_LIB_PLACEHOLDER',
   COURSE_QUESTION_TYPE: 'COURSE_QUESTION_TYPE',
   COURSE_QUESTION_SYNC: 'COURSE_QUESTION_SYNC',
   CLASSROOM_QUESTION_LIB: 'CLASSROOM_QUESTION_LIB',
+  CLASSROOM_QUESTION_LIB_PLACEHOLDER: 'CLASSROOM_QUESTION_LIB_PLACEHOLDER',
   CLASSROOM_QUESTION_TYPE: 'CLASSROOM_QUESTION_TYPE',
   TEST_MANAGEMENT: 'TEST_MANAGEMENT',
+  TEST_MANAGEMENT_PLACEHOLDER: 'TEST_MANAGEMENT_PLACEHOLDER',
   TEST_PAST: 'TEST_PAST',
   TEST_AIJUDGE:'TEST_AIJUDGE',
   TEST_AI_SIMULATION: 'TEST_AI_SIMULATION',
@@ -284,14 +292,17 @@ export const APP_TAB_CONFIG = Object.freeze({
   [AppTabEnum.EXTERNAL_DATA_TYPE_CREATE]: { name: '外部数据类型', routeName: 'ExternalDataTypeCreate' },
   [AppTabEnum.EXTERNAL_DATA_IMPORT]: { name: '外部数据导入', routeName: 'ExternalDataImport' },
   [AppTabEnum.COURSE_QUESTION_LIB]: { name: '课程题库', routeName: 'CourseQuestionLib' },
+  [AppTabEnum.COURSE_QUESTION_LIB_PLACEHOLDER]: { name: '课程题库', routeName: 'CourseQuestionLibPlaceholder' },
   [AppTabEnum.COURSE_QUESTION_TYPE]: { name: '题型设定', routeName: 'CourseQuestionLibType' },
   [AppTabEnum.COURSE_QUESTION_SYNC]: { name: '题库同步', routeName: 'CourseQuestionLibSync' },
   [AppTabEnum.CLASSROOM_QUESTION_LIB]: { name: '课堂题库', routeName: 'ClassroomQuestionLib' },
+  [AppTabEnum.CLASSROOM_QUESTION_LIB_PLACEHOLDER]: { name: '课堂题库', routeName: 'ClassroomQuestionLibPlaceholder' },
   [AppTabEnum.CLASSROOM_QUESTION_TYPE]: { name: '题型设定', routeName: 'ClassroomQuestionLibType' },
   [AppTabEnum.TEST_MANAGEMENT]: { name: '作业测试', routeName: 'TestManagement' },
+  [AppTabEnum.TEST_MANAGEMENT_PLACEHOLDER]: { name: '作业测试', routeName: 'TestManagementPlaceholder' },
   [AppTabEnum.TEST_PAST]: { name: '往届作业', routeName: 'PastTestManagement' },
   [AppTabEnum.TEST_AIJUDGE]: {name: 'AI智能判题', routeName: 'aiJudge'},
-  [AppTabEnum.TEST_AI_SIMULATION]: { name: '模拟作答管理', routeName: 'AISimulation' },
+  [AppTabEnum.TEST_AI_SIMULATION]: { name: '模拟试卷', routeName: 'AISimulation' },
   [AppTabEnum.LAB_MANAGEMENT]: { name: '实验管理', routeName: 'LabManagement' },
   [AppTabEnum.QUESTIONNAIRE]: { name: '问卷发布', routeName: 'Questionnaire' },
   [AppTabEnum.SCORE_LIST]: { name: '成绩', routeName: 'ScoreList' },
@@ -351,12 +362,15 @@ const LEGACY_MENU_URL_TO_TAB_KEY = Object.freeze({
   '/evaluation/graphList': AppTabEnum.ATTAINMENT_GRAPH_LIST,
   '/external-data/type-manage': AppTabEnum.EXTERNAL_DATA_TYPE_CREATE,
   '/external-data/data-import': AppTabEnum.EXTERNAL_DATA_IMPORT,
-  '/exam/coursequelib': AppTabEnum.COURSE_QUESTION_LIB,
+  '/exam/coursequelib': AppTabEnum.COURSE_QUESTION_LIB_PLACEHOLDER,
+  '/exam/page-backup/course-question-lib': AppTabEnum.COURSE_QUESTION_LIB,
   '/exam/coursequelib/type': AppTabEnum.COURSE_QUESTION_TYPE,
   '/exam/coursequelib/sync': AppTabEnum.COURSE_QUESTION_SYNC,
-  '/exam/classroomquelib': AppTabEnum.CLASSROOM_QUESTION_LIB,
+  '/exam/classroomquelib': AppTabEnum.CLASSROOM_QUESTION_LIB_PLACEHOLDER,
+  '/exam/page-backup/classroom-question-lib': AppTabEnum.CLASSROOM_QUESTION_LIB,
   '/exam/classroomquelib/classroomQTS': AppTabEnum.CLASSROOM_QUESTION_TYPE,
-  '/exam/test/testmangt': AppTabEnum.TEST_MANAGEMENT,
+  '/exam/test/testmangt': AppTabEnum.TEST_MANAGEMENT_PLACEHOLDER,
+  '/exam/page-backup/test-management': AppTabEnum.TEST_MANAGEMENT,
   '/exam/test/past': AppTabEnum.TEST_PAST,
   '/exam/test/testmangt/aiSimulation': AppTabEnum.TEST_AI_SIMULATION,
   '/exam/experimental/labmangt': AppTabEnum.LAB_MANAGEMENT,
@@ -462,7 +476,7 @@ const EXAM_QUESTION_LIB_FOR_TEACHER = group(AppMenuGroupEnum.EXAM_QUESTION_LIB, 
 ]);
 
 const TEST_GROUP = group(AppMenuGroupEnum.TEST, '作业测试', [
-  AppTabEnum.TEST_MANAGEMENT,
+  AppTabEnum.TEST_MANAGEMENT_PLACEHOLDER,
   AppTabEnum.TEST_PAST,
   AppTabEnum.TEST_AIJUDGE,
   AppTabEnum.TEST_AI_SIMULATION
@@ -473,7 +487,14 @@ const PRACTICE_GROUP = group(AppMenuGroupEnum.PRACTICE, '实验实践', [
 ]);
 
 const CLASSROOM_QUESTION_LIB_GROUP = group('CLASSROOM_QUESTION_LIB_GROUP', '课堂题库', [
+  AppTabEnum.CLASSROOM_QUESTION_LIB_PLACEHOLDER,
   AppTabEnum.CLASSROOM_QUESTION_TYPE
+]);
+
+const PAGE_BACKUP_GROUP = group('PAGE_BACKUP', '页面备份', [
+  AppTabEnum.COURSE_QUESTION_LIB,
+  AppTabEnum.CLASSROOM_QUESTION_LIB,
+  AppTabEnum.TEST_MANAGEMENT
 ]);
 
 const CLASSROOM_INFO_GROUP = group('CLASSROOM_INFO_MANAGEMENT', '课堂信息管理', [
@@ -527,7 +548,7 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     CLASSROOM_INFO_GROUP,
     AppTabEnum.COURSE_RESOURCES,
-    AppTabEnum.COURSE_QUESTION_LIB,
+    AppTabEnum.COURSE_QUESTION_LIB_PLACEHOLDER,
     CLASSROOM_QUESTION_LIB_GROUP,
     // EXAM_QUESTION_LIB_FOR_TEACHER,
     TEST_GROUP,
@@ -537,13 +558,14 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
     ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
     IDEOLOGY_EVALUATION_FOR_TEACHER,
-    EVALUATION_AND_PORTRAIT_FOR_TEACHER
+    EVALUATION_AND_PORTRAIT_FOR_TEACHER,
+    PAGE_BACKUP_GROUP
   ],
   [RoleHomeEnum.TEACHER]: [
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     CLASSROOM_INFO_GROUP,
     AppTabEnum.COURSE_RESOURCES,
-    AppTabEnum.COURSE_QUESTION_LIB,
+    AppTabEnum.COURSE_QUESTION_LIB_PLACEHOLDER,
     CLASSROOM_QUESTION_LIB_GROUP,
     // EXAM_QUESTION_LIB_FOR_TEACHER,
     TEST_GROUP,
@@ -553,13 +575,14 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
     ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
     IDEOLOGY_EVALUATION_FOR_TEACHER,
-    EVALUATION_AND_PORTRAIT_FOR_TEACHER
+    EVALUATION_AND_PORTRAIT_FOR_TEACHER,
+    PAGE_BACKUP_GROUP
   ],
   [RoleHomeEnum.TEACHER_LEGACY]: [
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     CLASSROOM_INFO_GROUP,
     AppTabEnum.COURSE_RESOURCES,
-    AppTabEnum.COURSE_QUESTION_LIB,
+    AppTabEnum.COURSE_QUESTION_LIB_PLACEHOLDER,
     CLASSROOM_QUESTION_LIB_GROUP,
     // EXAM_QUESTION_LIB_FOR_TEACHER,
     TEST_GROUP,
@@ -569,7 +592,8 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
     ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
     IDEOLOGY_EVALUATION_FOR_TEACHER,
-    EVALUATION_AND_PORTRAIT_FOR_TEACHER
+    EVALUATION_AND_PORTRAIT_FOR_TEACHER,
+    PAGE_BACKUP_GROUP
   ],
   [RoleHomeEnum.DEFAULT]: []
 });

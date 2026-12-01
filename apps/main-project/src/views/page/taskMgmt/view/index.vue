@@ -32,7 +32,7 @@ const taskDetail = ref([])
 const pathData = [
   {
     name: '作业管理',
-    path: '/homes/courseteacherhome/exam/test/testmangt'
+    routeName: 'TestManagement'
   },
   {
     name: '作业预览',

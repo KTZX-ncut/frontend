@@ -1,0 +1,80 @@
+name: 新版9001-frontend-手动部署
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-9001-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查部署凭据
+        env:
+          SSH_USER: ${{ secrets.NEW_9001_SSH_USER }}
+          SSH_KEY: ${{ secrets.NEW_9001_SSH_KEY }}
+        run: test -n "$SSH_USER" && test -n "$SSH_KEY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 安装项目声明的pnpm
+        run: |
+          corepack enable
+          corepack install
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+      - name: 构建当前选定分支的main前端
+        working-directory: apps/main-project
+        run: |
+          for module in ADMIN COURSE EVALUATION; do
+            grep -qx "VITE_API_HOST_${module}=http://1.92.104.115:9001/api" .env.prod.hw192
+          done
+          grep -qx 'VITE_API_HOST_EXAM=http://1.92.104.115:9001/exam-api/api' .env.prod.hw192
+          pnpm exec vite build --mode prod.hw192
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+      - name: 打包
+        run: |
+          mkdir release
+          cp -R apps/main-project/dist release/dist
+          cp deploy/new-9001/deploy.sh release/deploy.sh
+          tar -czf release.tar.gz -C release .
+
+      - name: 准备独立上传目录
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 1.92.104.115
+          username: ${{ secrets.NEW_9001_SSH_USER }}
+          key: ${{ secrets.NEW_9001_SSH_KEY }}
+          port: ${{ secrets.NEW_9001_SSH_PORT || '22' }}
+          script: mkdir -p /vdbdata/ktzx/automation/frontend-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 上传发布包
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 1.92.104.115
+          username: ${{ secrets.NEW_9001_SSH_USER }}
+          key: ${{ secrets.NEW_9001_SSH_KEY }}
+          port: ${{ secrets.NEW_9001_SSH_PORT || '22' }}
+          source: release.tar.gz
+          target: /vdbdata/ktzx/automation/frontend-${{ github.run_id }}-${{ github.run_attempt }}
+          tar_tmp_path: /vdbdata/ktzx/automation/frontend-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 部署与检查（不操作数据库和旧9000）
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: 1.92.104.115
+          username: ${{ secrets.NEW_9001_SSH_USER }}
+          key: ${{ secrets.NEW_9001_SSH_KEY }}
+          port: ${{ secrets.NEW_9001_SSH_PORT || '22' }}
+          command_timeout: 30m
+          script: |
+            set -eu
+            cd /vdbdata/ktzx/automation/frontend-${{ github.run_id }}-${{ github.run_attempt }}
+            tar -xzf release.tar.gz
+            bash deploy.sh

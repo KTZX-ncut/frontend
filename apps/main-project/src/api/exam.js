@@ -23,9 +23,15 @@ export const questionGenTest = (data = {}) => request.exam.post('/exam/questionG
 export const getAIAnswerStudents = () => request.exam.get('/exam/question/students')
 
 /** AI 模拟试卷记录：由后端持久保存题目、学生作答与评分 */
+export function importAISimulationDataset(file) {
+  const form = new FormData()
+  form.append('file', file)
+  return request.exam.post('/exam/ai-simulations/dataset-import', form)
+}
+export const exportAISimulationDataset = (ids) => request.exam.post('/exam/ai-simulations/dataset-export', ids, { responseType: 'blob' })
 export const getAISimulationList = (params = {}) => request.exam.get('/exam/ai-simulations', { params })
 export const createAISimulation = (data) => request.exam.post('/exam/ai-simulations', data)
 export const getAISimulationDetail = (id) => request.exam.get(`/exam/ai-simulations/${encodeURIComponent(id)}`)
-export const runAISimulation = (id, action) => request.exam.post(`/exam/ai-simulations/${encodeURIComponent(id)}/${action}`)
+export const runAISimulation = (id, action, studentIds) => request.exam.post(`/exam/ai-simulations/${encodeURIComponent(id)}/${action}`, studentIds)
 export const saveAISimulationQuestions = (id, data) => request.exam.put(`/exam/ai-simulations/${encodeURIComponent(id)}/questions`, data)
 export const deleteAISimulation = (id) => request.exam.delete(`/exam/ai-simulations/${encodeURIComponent(id)}`)

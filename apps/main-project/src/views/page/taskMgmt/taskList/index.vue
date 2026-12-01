@@ -78,7 +78,7 @@ const statusColors = ['red', '#169bd5' ,'#169bd5']
 const pathData = [
   {
     name: '作业管理',
-    path: '/homes/courseteacherhome/exam/test/testmangt'
+    routeName: 'TestManagement'
   },
   {
     name: '作业学生列表',

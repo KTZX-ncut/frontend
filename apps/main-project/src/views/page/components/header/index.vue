@@ -52,8 +52,9 @@ const refresh = () => {
     window.location.href = window.location.href
 }
 const goToPath = (item) => {
-    console.log(item.path)
-    if (item.path) {
+    if (item.routeName) {
+        router.push({ name: item.routeName, query: item.query })
+    } else if (item.path) {
         router.push({
             path: item.path,
             query: item.query ? item.query : {}
