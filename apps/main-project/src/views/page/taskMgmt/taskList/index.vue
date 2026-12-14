@@ -23,7 +23,7 @@
             v-if="scope.row.status === 1"
             @click="(() => {
               routes.push({
-                path: '/homes/courseteacherhome/exam/test/assignGrading',
+                name: 'AssignGrading',
                 query: {
                   testId: scope.row.testId,
                   stuId: scope.row.stuId,
@@ -41,7 +41,7 @@
             v-if="scope.row.status === 2"
             @click="(() => {
               routes.push({
-                path: '/homes/courseteacherhome/exam/test/assignGrading',
+                name: 'AssignGrading',
                 query: {
                   testId: scope.row.testId,
                   stuId: scope.row.stuId,
@@ -78,7 +78,7 @@ const statusColors = ['red', '#169bd5' ,'#169bd5']
 const pathData = [
   {
     name: '作业管理',
-    routeName: 'TestManagement'
+    routeName: route.query.source === 'vendor' ? 'TestManagementPlaceholder' : 'TestManagement'
   },
   {
     name: '作业学生列表',

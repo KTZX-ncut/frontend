@@ -362,17 +362,102 @@ const routes = [
         name: 'attainmentGraphList',
         component: () => import('../components/course/Classroommangt/StudentsList.vue')
       },
+      {
+        path: 'development-debug/evasys/formative/keyword',
+        name: 'Keywordai数据测试版',
+        component: () => import('@/components/evaluation/Keyword.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/getability',
+        name: 'Abilityai数据测试版',
+        component: () => import('@/components/evaluation/Ability.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evasys/formative/teachingobjectives',
+        name: 'TeachingObjectivesai数据测试版',
+        component: () => import('@/components/evaluation/TeachingObjectives.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evasys/formative/knowledgeunit',
+        name: 'KnowledgeUnitai数据测试版',
+        component: () => import('@/components/evaluation/KnowledgeUnit.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evasys/formative/KWAgraph',
+        name: 'KWAgraphai数据测试版',
+        component: () => import('@/components/dynamicEvaluation/Visualize/VisualizeWrapper.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/dynamicmodel/graphlist',
+        name: 'GraphListai数据测试版',
+        component: () => import('@/components/course/Classroommangt/StudentsList.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/dynamicEvaluation/portraitmangt',
+        name: 'portraitmangtai数据测试版',
+        component: () => import('@/components/dynamicEvaluation/PortraitMangt/PortraitMangt.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evasys/graph',
+        name: 'graphai数据测试版',
+        component: () => import('@/components/evaluation/graph.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/dynamicEvaluation/studentReport',
+        name: 'StudentReportai数据测试版',
+        component: () => import('@/components/dynamicEvaluation/StudentsReport/StudentsReport.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/dynamicEvaluation/studentGraph',
+        name: 'StudentGraphai数据测试版',
+        component: () => import('@/components/dynamicEvaluation/StudentsGraph/Wrapper.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/dynamicEvaluation/classroomGraph',
+        name: 'ClassroomGraphai数据测试版',
+        component: () => import('@/components/dynamicEvaluation/ClassroomGraph/Wrapper.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evasys/accessible/coursetarget',
+        name: 'AttainmentCourseTargetai数据测试版',
+        component: () => import('@/components/evaluation/evaluationNew/CourseAim.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/AssessmentItems',
+        name: 'AssessmentItemsai数据测试版',
+        component: () => import('@/components/evaluation/evaluationNew/evaluationItem/EvaluationDesign.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/assessmentPlan',
+        name: 'AssessmentTableai数据测试版',
+        component: () => import('@/components/evaluation/evaluationNew/AssessmentTable.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/graphList',
+        name: 'attainmentGraphListai数据测试版',
+        component: () => import('@/components/course/Classroommangt/StudentsList.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/dynamicEvaluation/academicTranscript',
+        name: 'AcademicTranscriptai数据测试版',
+        component: () => import('@/components/evaluation/evaluationNew/AcademicTranscript.ai数据测试版.vue')
+      },
+      {
+        path: 'development-debug/evaluation/dynamicEvaluation/classroomReport',
+        name: 'ClassroomReportai数据测试版',
+        component: () => import('@/components/evaluation/evaluationNew/ClassroomReport.ai数据测试版.vue')
+      },
       // 0822
       // 课程页
       {
         path: pathHeader + '/exam/coursequelib',
         name: 'CourseQuestionLibPlaceholder',
-        component: () => import('../views/page/externalPagePlaceholder.vue')
+        component: () => import('../views/page/courseLib/index.vue')
       },
       {
         path: pathHeader + '/exam/page-backup/course-question-lib',
         name: 'CourseQuestionLib',
-        component: () => import('../views/page/courseLib/index.vue')
+        component: () => import('../views/page/courseLib/backup.vue')
       },
       {
         path: pathHeader + '/exam/coursequelib/type',
@@ -388,12 +473,12 @@ const routes = [
       {
         path: pathHeader + '/exam/classroomquelib',
         name: 'ClassroomQuestionLibPlaceholder',
-        component: () => import('../views/page/externalPagePlaceholder.vue')
+        component: () => import('../views/page/classroomLib/index.vue')
       },
       {
         path: pathHeader + '/exam/page-backup/classroom-question-lib',
         name: 'ClassroomQuestionLib',
-        component: () => import('../views/page/classroomLib/index.vue')
+        component: () => import('../views/page/classroomLib/backup.vue')
       },
       {
         path: pathHeader + '/exam/classroomquelib/classroomQTS',
@@ -404,12 +489,12 @@ const routes = [
       {
         path: pathHeader + '/exam/test/testmangt',
         name: 'TestManagementPlaceholder',
-        component: () => import('../views/page/externalPagePlaceholder.vue')
+        component: () => import('../views/page/taskMgmt/index.vue')
       },
       {
         path: pathHeader + '/exam/page-backup/test-management',
         name: 'TestManagement',
-        component: () => import('../views/page/taskMgmt/index.vue')
+        component: () => import('../views/page/taskMgmt/backup.vue')
       },
       {
         path: pathHeader + '/exam/test/past',

@@ -32,7 +32,7 @@ const taskDetail = ref([])
 const pathData = [
   {
     name: '作业管理',
-    routeName: 'TestManagement'
+    routeName: route.query.source === 'vendor' ? 'TestManagementPlaceholder' : 'TestManagement'
   },
   {
     name: '作业预览',

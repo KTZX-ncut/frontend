@@ -161,7 +161,8 @@ async function uploadExcel() {
     if (code === 200) {
       ElMessage.success('Excel 导入成功');
     } else {
-      ElMessage.error(msg);
+      ElMessage.error(msg || '导入失败');
+      return;
     }
 
     // 上传成功后刷新表格数据

@@ -265,13 +265,21 @@ export const APP_TAB_CONFIG = Object.freeze({
   [AppTabEnum.COURSE_MANAGER_HOME]: { name: '课堂信息管理', routeName: 'CourseManagerHomePage' },
   [AppTabEnum.PAST_COURSE]: { name: '配置课程信息', routeName: 'PastCourse' },
   [AppTabEnum.FORMATIVE_KEYWORD]: { name: '关键字', routeName: 'Keyword' },
+  FORMATIVE_KEYWORD_AI_DATA_TEST: { name: '关键字', routeName: 'Keywordai数据测试版' },
   [AppTabEnum.FORMATIVE_ABILITY]: { name: '能力', routeName: 'Ability' },
+  FORMATIVE_ABILITY_AI_DATA_TEST: { name: '能力', routeName: 'Abilityai数据测试版' },
   [AppTabEnum.FORMATIVE_TEACHING_OBJECTIVES]: { name: '基本教学目标', routeName: 'TeachingObjectives' },
+  FORMATIVE_TEACHING_OBJECTIVES_AI_DATA_TEST: { name: '基本教学目标', routeName: 'TeachingObjectivesai数据测试版' },
   [AppTabEnum.FORMATIVE_KNOWLEDGE_UNIT]: { name: '知识单元', routeName: 'KnowledgeUnit' },
+  FORMATIVE_KNOWLEDGE_UNIT_AI_DATA_TEST: { name: '知识单元', routeName: 'KnowledgeUnitai数据测试版' },
   [AppTabEnum.FORMATIVE_PORTRAIT_MANAGEMENT]: { name: '画像数据管理', routeName: 'portraitmangt' },
+  FORMATIVE_PORTRAIT_MANAGEMENT_AI_DATA_TEST: { name: '画像数据管理', routeName: 'portraitmangtai数据测试版' },
   [AppTabEnum.FORMATIVE_GRAPH_LIST]: { name: '画像名单', routeName: 'GraphList' },
+  FORMATIVE_GRAPH_LIST_AI_DATA_TEST: { name: '画像名单', routeName: 'GraphListai数据测试版' },
   [AppTabEnum.FORMATIVE_KWA_GRAPH]: { name: '知识能力图谱', routeName: 'KWAgraph' },
+  FORMATIVE_KWA_GRAPH_AI_DATA_TEST: { name: '知识能力图谱', routeName: 'KWAgraphai数据测试版' },
   [AppTabEnum.FORMATIVE_GRAPH]: { name: '知识能力图谱（旧）', routeName: 'graph' },
+  FORMATIVE_GRAPH_AI_DATA_TEST: { name: '知识能力图谱（旧）', routeName: 'graphai数据测试版' },
   [AppTabEnum.FORMATIVE_COURSE_TARGET]: { name: '课程目标', routeName: 'FormativeCourseTarget' },
   [AppTabEnum.FORMATIVE_IDEALOGY]: { name: '思政价值', routeName: 'Idealogy-dy' },
   [AppTabEnum.VALUE_LABEL]: { name: '价值标签', routeName: 'Idealogy' },
@@ -281,28 +289,37 @@ export const APP_TAB_CONFIG = Object.freeze({
   [AppTabEnum.IDEALOGY_STUDENT_PORTRAIT]: { name: '学生画像', routeName: 'IdealogyStudentPortrait' },
   [AppTabEnum.IDEALOGY_CLASSROOM_PORTRAIT]: { name: '课堂画像', routeName: 'IdealogyClassroomPortraita' },
   [AppTabEnum.ATTAINMENT_COURSE_TARGET]: { name: '课程目标', routeName: 'AttainmentCourseTarget' },
+  ATTAINMENT_COURSE_TARGET_AI_DATA_TEST: { name: '课程目标', routeName: 'AttainmentCourseTargetai数据测试版' },
   [AppTabEnum.ASSESSMENT_ITEMS]: { name: '考核项设计', routeName: 'AssessmentItems' },
+  ASSESSMENT_ITEMS_AI_DATA_TEST: { name: '考核项设计', routeName: 'AssessmentItemsai数据测试版' },
   [AppTabEnum.ASSESSMENT_PLAN]: { name: '考核方案', routeName: 'AssessmentTable' },
+  ASSESSMENT_PLAN_AI_DATA_TEST: { name: '考核方案', routeName: 'AssessmentTableai数据测试版' },
   [AppTabEnum.STUDENT_REPORT]: { name: '学生报告', routeName: 'StudentReport' },
+  STUDENT_REPORT_AI_DATA_TEST: { name: '学生报告', routeName: 'StudentReportai数据测试版' },
   [AppTabEnum.STUDENT_GRAPH]: { name: '学生画像', routeName: 'StudentGraph' },
+  STUDENT_GRAPH_AI_DATA_TEST: { name: '学生画像', routeName: 'StudentGraphai数据测试版' },
   [AppTabEnum.CLASSROOM_GRAPH]: { name: '课堂画像', routeName: 'ClassroomGraph' },
+  CLASSROOM_GRAPH_AI_DATA_TEST: { name: '课堂画像', routeName: 'ClassroomGraphai数据测试版' },
   [AppTabEnum.ACADEMIC_TRANSCRIPT]: { name: '评价结果', routeName: 'AcademicTranscript' },
+  ACADEMIC_TRANSCRIPT_AI_DATA_TEST: { name: '评价结果', routeName: 'AcademicTranscriptai数据测试版' },
   [AppTabEnum.CLASSROOM_REPORT]: { name: '生成报告', routeName: 'ClassroomReport' },
+  CLASSROOM_REPORT_AI_DATA_TEST: { name: '生成报告', routeName: 'ClassroomReportai数据测试版' },
   [AppTabEnum.ATTAINMENT_GRAPH_LIST]: { name: '画像名单', routeName: 'attainmentGraphList' },
+  ATTAINMENT_GRAPH_LIST_AI_DATA_TEST: { name: '画像名单', routeName: 'attainmentGraphListai数据测试版' },
   [AppTabEnum.EXTERNAL_DATA_TYPE_CREATE]: { name: '外部数据类型', routeName: 'ExternalDataTypeCreate' },
   [AppTabEnum.EXTERNAL_DATA_IMPORT]: { name: '外部数据导入', routeName: 'ExternalDataImport' },
-  [AppTabEnum.COURSE_QUESTION_LIB]: { name: '课程题库', routeName: 'CourseQuestionLib' },
+  [AppTabEnum.COURSE_QUESTION_LIB]: { name: '课程题库备份', routeName: 'CourseQuestionLib' },
   [AppTabEnum.COURSE_QUESTION_LIB_PLACEHOLDER]: { name: '课程题库', routeName: 'CourseQuestionLibPlaceholder' },
   [AppTabEnum.COURSE_QUESTION_TYPE]: { name: '题型设定', routeName: 'CourseQuestionLibType' },
   [AppTabEnum.COURSE_QUESTION_SYNC]: { name: '题库同步', routeName: 'CourseQuestionLibSync' },
-  [AppTabEnum.CLASSROOM_QUESTION_LIB]: { name: '课堂题库', routeName: 'ClassroomQuestionLib' },
+  [AppTabEnum.CLASSROOM_QUESTION_LIB]: { name: '课堂题库备份', routeName: 'ClassroomQuestionLib' },
   [AppTabEnum.CLASSROOM_QUESTION_LIB_PLACEHOLDER]: { name: '课堂题库', routeName: 'ClassroomQuestionLibPlaceholder' },
   [AppTabEnum.CLASSROOM_QUESTION_TYPE]: { name: '题型设定', routeName: 'ClassroomQuestionLibType' },
-  [AppTabEnum.TEST_MANAGEMENT]: { name: '作业测试', routeName: 'TestManagement' },
+  [AppTabEnum.TEST_MANAGEMENT]: { name: '作业测试备份', routeName: 'TestManagement' },
   [AppTabEnum.TEST_MANAGEMENT_PLACEHOLDER]: { name: '作业测试', routeName: 'TestManagementPlaceholder' },
   [AppTabEnum.TEST_PAST]: { name: '往届作业', routeName: 'PastTestManagement' },
   [AppTabEnum.TEST_AIJUDGE]: {name: 'AI智能判题', routeName: 'aiJudge'},
-  [AppTabEnum.TEST_AI_SIMULATION]: { name: '模拟试卷', routeName: 'AISimulation' },
+  [AppTabEnum.TEST_AI_SIMULATION]: { name: '试卷模拟', routeName: 'AISimulation' },
   [AppTabEnum.LAB_MANAGEMENT]: { name: '实验管理', routeName: 'LabManagement' },
   [AppTabEnum.QUESTIONNAIRE]: { name: '问卷发布', routeName: 'Questionnaire' },
   [AppTabEnum.SCORE_LIST]: { name: '成绩', routeName: 'ScoreList' },
@@ -477,9 +494,7 @@ const EXAM_QUESTION_LIB_FOR_TEACHER = group(AppMenuGroupEnum.EXAM_QUESTION_LIB, 
 
 const TEST_GROUP = group(AppMenuGroupEnum.TEST, '作业测试', [
   AppTabEnum.TEST_MANAGEMENT_PLACEHOLDER,
-  AppTabEnum.TEST_PAST,
-  AppTabEnum.TEST_AIJUDGE,
-  AppTabEnum.TEST_AI_SIMULATION
+  AppTabEnum.TEST_PAST
 ]);
 
 const PRACTICE_GROUP = group(AppMenuGroupEnum.PRACTICE, '实验实践', [
@@ -494,8 +509,33 @@ const CLASSROOM_QUESTION_LIB_GROUP = group('CLASSROOM_QUESTION_LIB_GROUP', '课�
 const PAGE_BACKUP_GROUP = group('PAGE_BACKUP', '页面备份', [
   AppTabEnum.COURSE_QUESTION_LIB,
   AppTabEnum.CLASSROOM_QUESTION_LIB,
-  AppTabEnum.TEST_MANAGEMENT
+  AppTabEnum.TEST_MANAGEMENT,
+  AppTabEnum.TEST_AIJUDGE
 ]);
+
+const debugEvaluationGroup = (key, name, model, portrait) =>
+  group(key, name, [...model.children, ...portrait.children].map(tab => tab + '_AI_DATA_TEST'));
+
+const developmentDebugGroup = (formative, attainment, portrait, extras = []) =>
+  group('DEVELOPMENT_DEBUG', '开发调试', [
+    ...extras.slice(0, 1),
+    debugEvaluationGroup('DEBUG_FORMATIVE', '形成性评价', formative, portrait.children[0]),
+    debugEvaluationGroup('DEBUG_ATTAINMENT', '达成性评价', attainment, portrait.children[1]),
+    ...extras.slice(1)
+  ]);
+
+const DEVELOPMENT_DEBUG_FOR_TEACHER = developmentDebugGroup(
+  FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
+  ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
+  EVALUATION_AND_PORTRAIT_FOR_TEACHER,
+  [AppTabEnum.TEST_AI_SIMULATION, PAGE_BACKUP_GROUP]
+);
+
+const DEVELOPMENT_DEBUG_FOR_COURSE_MANAGER = developmentDebugGroup(
+  FORMATIVE_EVALUATION_MODEL,
+  ATTAINMENT_EVALUATION_MODEL,
+  EVALUATION_AND_PORTRAIT
+);
 
 const CLASSROOM_INFO_GROUP = group('CLASSROOM_INFO_MANAGEMENT', '课堂信息管理', [
   AppTabEnum.ACADEMIC_CALENDAR,
@@ -531,6 +571,7 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     AppTabEnum.ABILITY_DICTIONARY
   ],
   [RoleHomeEnum.COURSE_MANAGER]: [
+    DEVELOPMENT_DEBUG_FOR_COURSE_MANAGER,
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     AppTabEnum.COURSE_RESOURCES,
     // AppTabEnum.PAST_COURSE,
@@ -545,6 +586,7 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     EVALUATION_AND_PORTRAIT
   ],
   [RoleHomeEnum.COURSE_TEACHER]: [
+    DEVELOPMENT_DEBUG_FOR_TEACHER,
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     CLASSROOM_INFO_GROUP,
     AppTabEnum.COURSE_RESOURCES,
@@ -558,10 +600,10 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
     ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
     IDEOLOGY_EVALUATION_FOR_TEACHER,
-    EVALUATION_AND_PORTRAIT_FOR_TEACHER,
-    PAGE_BACKUP_GROUP
+    EVALUATION_AND_PORTRAIT_FOR_TEACHER
   ],
   [RoleHomeEnum.TEACHER]: [
+    DEVELOPMENT_DEBUG_FOR_TEACHER,
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     CLASSROOM_INFO_GROUP,
     AppTabEnum.COURSE_RESOURCES,
@@ -575,10 +617,10 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
     ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
     IDEOLOGY_EVALUATION_FOR_TEACHER,
-    EVALUATION_AND_PORTRAIT_FOR_TEACHER,
-    PAGE_BACKUP_GROUP
+    EVALUATION_AND_PORTRAIT_FOR_TEACHER
   ],
   [RoleHomeEnum.TEACHER_LEGACY]: [
+    DEVELOPMENT_DEBUG_FOR_TEACHER,
     AppTabEnum.INSTRUCTIONAL_PROGRAM,
     CLASSROOM_INFO_GROUP,
     AppTabEnum.COURSE_RESOURCES,
@@ -592,8 +634,7 @@ export const ROLE_MENU_TREE_CONFIG = Object.freeze({
     FORMATIVE_EVALUATION_MODEL_FOR_TEACHER,
     ATTAINMENT_EVALUATION_MODEL_FOR_TEACHER,
     IDEOLOGY_EVALUATION_FOR_TEACHER,
-    EVALUATION_AND_PORTRAIT_FOR_TEACHER,
-    PAGE_BACKUP_GROUP
+    EVALUATION_AND_PORTRAIT_FOR_TEACHER
   ],
   [RoleHomeEnum.DEFAULT]: []
 });

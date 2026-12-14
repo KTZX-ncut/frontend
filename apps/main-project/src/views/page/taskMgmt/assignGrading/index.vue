@@ -83,14 +83,15 @@ const disabled = type === "view" ? true : false;
 const pathData = [
   {
     name: "作业管理",
-    routeName: 'TestManagement',
+    routeName: route.query.source === 'vendor' ? 'TestManagementPlaceholder' : 'TestManagement',
   },
   {
     name: "作业学生列表",
-    path: "/homes/courseteacherhome/exam/test/taskList",
+    routeName: "TestTaskList",
     query: {
       id: route.query.id,
       privilege: route.query.privilege,
+      source: route.query.source,
     },
   },
   {
@@ -213,7 +214,7 @@ const save = () => {
       correctSubmit({ scoreMap, testId, stuId }).then((res) => {
         if (res.code === "200") {
           ElMessage.success("保存成功");
-          routes.push({ name: 'TestManagement' });
+          routes.push({ name: route.query.source === 'vendor' ? 'TestManagementPlaceholder' : 'TestManagement' });
         }
       });
     })

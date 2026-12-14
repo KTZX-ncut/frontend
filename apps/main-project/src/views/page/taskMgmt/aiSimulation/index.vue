@@ -61,7 +61,7 @@
       <template #footer>
         <span class="muted">{{ busy }}</span>
         <el-button :disabled="!!busy || kwaLoading" @click="saveConfiguration(false)">保存</el-button>
-        <el-button type="primary" :disabled="!!busy || kwaLoading || !draft.questions.some(q => !q.locked)" @click="saveConfiguration(true)">出题</el-button>
+        <el-button type="primary" :disabled="!!busy || kwaLoading || !draft.questions.some(q => !q.locked)" @click="saveConfiguration(true)">出题并保存</el-button>
       </template>
     </el-dialog>
     <el-dialog v-model="publishVisible" :title="'发布试卷 · ' + publishPaper?.name" width="min(850px, 94vw)" :show-close="!busy" :close-on-click-modal="false" :close-on-press-escape="!busy">
