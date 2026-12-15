@@ -30,6 +30,16 @@ export function importAISimulationDataset(file) {
 }
 export const exportAISimulationDataset = (ids) => request.exam.post('/exam/ai-simulations/dataset-export', ids, { responseType: 'blob' })
 export const getAISimulationList = (params = {}) => request.exam.get('/exam/ai-simulations', { params })
+export async function listDebugSimulationPapers(status = 'graded') {
+  const papers = [];
+  const size = 50;
+  for (let page = 1; ; page++) {
+    const { data } = await getAISimulationList({ page, size, status });
+    if (!Array.isArray(data?.records)) throw new Error('模拟试卷列表格式有误');
+    papers.push(...data.records);
+    if (!data.records.length || papers.length >= Number(data.total)) return papers;
+  }
+}
 export const createAISimulation = (data) => request.exam.post('/exam/ai-simulations', data)
 export const getAISimulationDetail = (id) => request.exam.get(`/exam/ai-simulations/${encodeURIComponent(id)}`)
 export const runAISimulation = (id, action, studentIds) => request.exam.post(`/exam/ai-simulations/${encodeURIComponent(id)}/${action}`, studentIds)

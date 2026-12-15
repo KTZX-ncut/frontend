@@ -4,12 +4,8 @@ import {
   formatStudentReportGraphchartS,
   formatStudentReportGraphchartT
 } from '../../assets/js/dynamicEvaluationPresets/StudentGraphPresets/Format';
-import {
-  getReportEvaluation,
-  getStuRepCourseList,
-  getstuRepSearch,
-  getStuRepStudentList
-} from '@/api/dynamic.ai数据测试版.js';
+import { getReportEvaluation } from '@/api/dynamic.ai数据测试版.js';
+import { getAISimulationDetail, getAISimulationList } from '@/api/exam.js';
 
 const useStudentReport = defineStore('StudentReportai数据测试版', {
   state: () => ({
@@ -89,23 +85,40 @@ const useStudentReport = defineStore('StudentReportai数据测试版', {
         this.charts[2].values
       );
     },
-    // 获取课堂列表
-    async fetchStuRepCourseList(courseId, classroomId = null) {
-      const { code, msg, data } = await getStuRepCourseList(courseId, classroomId);
-      this.courseList = data;
-      return { code, msg };
+    async fetchStuRepCourseList(courseId, classroomId) {
+      return this.fetchSearchList(courseId, '', classroomId);
     },
-    // 获取学生列表
     async fetchStuRepStudnetList(testId) {
-      const { code, msg, data } = await getStuRepStudentList(testId);
-      this.studentlist = data;
-      return { code, msg };
+      this.studentlist = [];
+      try {
+        const { data } = await getAISimulationDetail(testId);
+        const scored = new Set((data?.scores || []).map(row => String(row.studentId)));
+        this.studentlist = (data?.students || [])
+          .filter(row => scored.has(String(row.userId)))
+          .map(row => ({ ...row, stuNo: row.stuNo ?? row.stuno }));
+        return { code: 200, msg: 'success' };
+      } catch (error) {
+        return { code: 500, msg: error?.message || '读取模拟学生失败' };
+      }
     },
-    // 模糊搜索
-    async fetchSearchList(courseId, search) {
-      const { code, msg, data } = await getstuRepSearch(courseId, search);
-      this.courseList = data;
-      return { code, msg };
+    async fetchSearchList(courseId, search, classroomId) {
+      const rows = [];
+      try {
+        const size = 50;
+        for (let page = 1; ; page++) {
+          const { data } = await getAISimulationList({ page, size, keyword: search.trim(), status: 'graded' });
+          if (!Array.isArray(data?.records)) throw new Error('模拟试卷列表格式有误');
+          rows.push(...data.records);
+          if (!data.records.length || rows.length >= Number(data.total)) break;
+        }
+        this.courseList = rows
+          .filter(row => !classroomId || String(row.classroomId) === String(classroomId))
+          .map(row => ({ ...row, testId: row.id, paperId: row.id, testName: row.name, paperName: row.name }));
+        return { code: 200, msg: 'success' };
+      } catch (error) {
+        this.courseList = [];
+        return { code: 500, msg: error?.message || '读取模拟试卷失败' };
+      }
     },
     // 获取评价
     async fetchReportEvaluation(classroomId, stuId, courseId, paperId) {

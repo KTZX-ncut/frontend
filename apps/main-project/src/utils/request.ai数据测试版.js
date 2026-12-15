@@ -14,10 +14,10 @@ const BFF_API = import.meta.env.VITE_API_BFF;
 // 图片上传用到的域名
 export const host = import.meta.env.VITE_UPLOAD_HOST;
 const request = {
-  admin: createAPI(`${HOST_ADMIN}`),
-  course: createAPI(`${HOST_COURSE}`),
-  evaluation: createAPI(`${HOST_EVALUATION}`),
-  exam: createAPI(`${HOST_EXAM}`),
+  admin: createAPI(HOST_ADMIN, { connected: true }),
+  course: createAPI(HOST_COURSE, { connected: true }),
+  evaluation: createAPI(HOST_EVALUATION, { connected: true }),
+  exam: createAPI(HOST_EXAM, { connected: true }),
   page: createAPI(`${WDD_HOST}/page`),
   fork: createAPI(`${WDD_HOST}/fork`),
   common: createAPI(`${WDD_HOST}/common`),
@@ -49,11 +49,11 @@ export async function rejectUnconfiguredSimulationRequest() {
   throw new Error(message);
 }
 
-function createAPI(url) {
+function createAPI(url, { connected = false } = {}) {
   // 构建不同端口的异步请求数据
   const axiosData = axios.create({
     baseURL: url,
-    adapter: rejectUnconfiguredSimulationRequest,
+    ...(!connected || !url ? { adapter: rejectUnconfiguredSimulationRequest } : {}),
     timeout: 3000000,
     transformResponse: [
       data => {
@@ -78,7 +78,6 @@ function createAPI(url) {
         config.headers['Content-Type'] = 'application/json;charset=utf-8';
       }
       const token = sessionStorage.getItem('token'); // 示例获取 token 的代码
-      console.log(token);
       if (token) {
         config.headers['token'] = token; // 设置请求头中的 token
       }

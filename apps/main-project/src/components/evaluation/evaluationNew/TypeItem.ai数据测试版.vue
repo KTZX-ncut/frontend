@@ -85,7 +85,7 @@
             style="width: 100%"
           >
             <el-table-column type="selection" width="55" />
-            <el-table-column label="作业/实验名称">
+            <el-table-column label="模拟试卷名称">
               <template #default="scope">
                 <span>{{ scope.row.itemName }}</span>
               </template>
@@ -110,23 +110,11 @@
 <script setup lang="ts">
  defineOptions({ name: 'TypeItemai数据测试版' });
 import '../../../assets/css/taildwind.css';
-import { ref, onBeforeUnmount, onMounted, computed } from 'vue';
+import { ref, onBeforeUnmount, computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import useItem from '@/stores/useItem.ai数据测试版.js';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import _ from 'lodash';
-import useLabel from '@/stores/useLabel.ai数据测试版.ts';
 
-enum DataSource {
-  TestPaper = 0, //作业
-  Practice = 1, //实验
-  OutRage = 2 //外部
-}
-
-const labelStore = useLabel();
-const { fetchLabelList, fetchExternalAssessmentList } = labelStore;
-const { labelList, externalAssessmentList } = storeToRefs(labelStore);
-const labelmap = ref(new Map());
 
 /* ========== props ========== */
 const props = defineProps({
@@ -146,7 +134,7 @@ const isBindingMode = ref(false);
 /* ✅ 新增批量删除相关状态 */
 const multipleSelection = ref([]);
 const bindTableRef = ref(null);
-const dataSource = ref();
+
 
 /* ========== 引入 store ========== */
 const itemStore = useItem();
@@ -155,34 +143,10 @@ const { setShow, fetchBind, fetchTest, fetchGetBind, fetchDelBind } = itemStore;
 
 /* ========== 树配置与下拉类型 ========== */
 const typeProps = { children: node => node.children, label: node => node.type };
-const typeOptions = computed(() => {
-  const all = [
-    ...(testList.value.testPaper || []),
-    ...(testList.value.practice || []),
-    ...(labelList.value || [])
-  ];
-  console.log(all);
-
-  return _.uniqBy(
-    all.map(i => ({ type: i.itemType || i.labelName, id: i.id || i.typeId })),
-    'type'
-  );
-});
-
-/* ========== classroomId 自动识别 ========== */
-const classroomId = ref('');
-onMounted(async () => {
-  if (props.classroomId) classroomId.value = props.classroomId;
-  else {
-    const token = sessionStorage.getItem('token') || localStorage.getItem('token');
-    if (token) classroomId.value = token;
-  }
-  await fetchLabelList(classroomId.value);
-  console.log(labelList.value);
-  labelList.value.map(item => {
-    labelmap.value.set(item.labelName, item.id);
-  });
-});
+const typeOptions = computed(() => testList.value.testPaper.length
+  ? [{ type: '考试', id: 'exam' }]
+  : []);
+const classroomId = computed(() => props.classroomId);
 
 /* ========== 加载数据 ========== */
 const handleShow = async () => {
@@ -211,37 +175,8 @@ const handleToggle = () => {
 };
 
 /* ========== 类型映射逻辑 ========== */
-const mapping = async (type: string) => {
-  switch (type) {
-    case '作业':
-      await fetchTest({ classroomId: classroomId.value });
-      filterData.value = testList.value.testPaper || [];
-      dataSource.value = DataSource.TestPaper;
-      break;
-    case '实验':
-      await fetchTest({ classroomId: classroomId.value });
-      filterData.value = testList.value.practice || [];
-      dataSource.value = DataSource.Practice;
-      break;
-    default:
-      // TODO: 根据labelName获取对应的测试列表
-      await fetchExternalAssessmentList(labelmap.value.get(type));
-      console.log(labelmap.value);
-      console.log(externalAssessmentList.value);
-      filterData.value =
-        externalAssessmentList.value.map(e => ({
-          itemName: e.exAssessmentName,
-          itemType: '外部导入数据',
-          categoryId: '', // 类别ID（必填）
-          courseId: courseId.value || testList.value.testPaper[0].courseId, // 课程ID（必填）
-          classroomId: classroomId.value, // 课堂ID（必填）
-          objectiveId: '', // 目标ID（必填）
-          typeId: e.id, // 类型ID（必填）
-          itemDescription: '', // 考核项描述（可选）
-          sortOrder: 1
-        })) || [];
-      dataSource.value = DataSource.OutRage;
-  }
+const mapping = (type: string) => {
+  filterData.value = type === '考试' ? testList.value.testPaper : [];
 };
 
 /* ========== 多选绑定 ========== */
@@ -250,7 +185,7 @@ const handleSelectAll = selection => {
     ...i,
     categoryId: categoryId.value,
     objectiveId: objectiveId.value,
-    source: dataSource.value
+    source: 0
   }));
   console.log(inputList.value);
 };
@@ -259,7 +194,7 @@ const handleSelect = selection => {
     ...i,
     categoryId: categoryId.value,
     objectiveId: objectiveId.value,
-    source: dataSource.value
+    source: 0
   }));
   console.log(inputList.value);
 };

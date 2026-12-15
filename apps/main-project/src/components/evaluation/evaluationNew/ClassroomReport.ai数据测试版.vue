@@ -228,8 +228,8 @@ const classroomIdRef = ref(
 const aimStore = useCourseAim();
 const itemStore = useItem();
 const labelStore = useLabel();
-const { fetchTypeEva, fetchAimEva, fetchStuIds, fetchLabelList } = labelStore;
-const { typeEvaList, aimEvaList, stuIds, labelList } = storeToRefs(labelStore);
+const { fetchTypeEva, fetchAimEva, fetchStuIds } = labelStore;
+const { typeEvaList, aimEvaList, stuIds } = storeToRefs(labelStore);
 const { setCourseId, fetchCourseId } = itemStore;
 const { fetchAim } = aimStore;
 const { aimList } = storeToRefs(aimStore);
@@ -357,16 +357,18 @@ const generate = async () => {
   await fetchType({ courseId: courseId.value, current: 1, size: -1 });
   await fetchAimEva(classroomIdRef.value);
   await fetchStuIds(classroomIdRef.value);
-  await fetchLabelList(classroomIdRef.value);
 
+
+  percentMap.value.clear();
   typeList.value.map(t => {
-    console.log(t);
     percentMap.value.set(t.id, t.percent);
   });
 
-  Object.entries(typeEvaList.value).forEach(([key, value]) => {
+  Object.values(typeEvaList.value).forEach(value => {
+    const examResults = value.filter(row => percentMap.value.has(row.assessmentCategoryId));
+    if (!examResults.length) return;
     let newItem = { totalScore: 0 };
-    value.map((s, index) => {
+    examResults.forEach((s, index) => {
       newItem['username'] = s.studentName;
       newItem[s.assessmentCategoryName] = s.achievementScore;
       newItem[s.assessmentCategoryId] = {
@@ -374,7 +376,7 @@ const generate = async () => {
         name: s.assessmentCategoryName,
         score: s.achievementScore
       };
-      newItem['final'] = s.final || 0;
+      newItem['final'] = Number(s.achievementScore) || 0;
       newItem['stuno'] = s.stuNo;
       newItem['seq'] = index + 1;
       newItem['totalScore'] = Number(newItem['totalScore']) + Number(s.achievementScore) || 0;

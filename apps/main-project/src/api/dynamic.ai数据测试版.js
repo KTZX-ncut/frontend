@@ -7,8 +7,16 @@ export const getStuGraCourseList = courseId => {
 };
 
 //    学生列表
-export const getStuGraStudentList = classroomId => {
-  return request.course.get('/coursemangt/classroommangt/student/list?obsid=' + classroomId);
+export const getSimulationStudentIds = classroomId =>
+  request.evaluation.get('/dynamic/portrait/simulationStudentIds', { params: { classroomId } });
+
+export const getStuGraStudentList = async classroomId => {
+  const [roster, simulation] = await Promise.all([
+    request.course.get('/coursemangt/classroommangt/student/list', { params: { obsid: classroomId } }),
+    getSimulationStudentIds(classroomId)
+  ]);
+  const ids = new Set((simulation.data || []).map(String));
+  return { ...roster, data: (roster.data || []).filter(student => ids.has(String(student.userId))) };
 };
 
 //    搜索功能
@@ -21,41 +29,22 @@ export const getstuGraSearch = (courseId, classroomName) => {
 //    画像评价
 export const getGraphEvaluation = (classroomId, stuId, courseId, num) => {
   return request.evaluation.get(
-    `/dynamic/portrait/student?classroomId=${classroomId}&stuId=${stuId}&courseId=${courseId}&num=${num}`
+    `/dynamic/portrait/student?classroomId=${classroomId}&stuId=${stuId}&courseId=${courseId}&num=${num}&simulationOnly=true`
   );
 };
 
 //    获取评价次数
 export const getGraphAttendList = (classroomId, stuId, courseId) => {
   return request.evaluation.get(
-    `/dynamic/portrait/getStudentEvalNums?classroomId=${classroomId}&stuId=${stuId}&courseId=${courseId}`
+    `/dynamic/portrait/getStudentEvalNums?classroomId=${classroomId}&stuId=${stuId}&courseId=${courseId}&simulationOnly=true`
   );
 };
 
 // 学生报告
-//    课堂列表
-export const getStuRepCourseList = (courseId, classroomId) => {
-  return request.evaluation.get(
-    `/dynamic/portrait/testPaperInfo?courseId=${courseId}&classroomId=${classroomId}`
-  );
-};
-
-//    学生名单
-export const getStuRepStudentList = testId => {
-  return request.evaluation.get('/dynamic/portrait/getTestStudent?testId=' + testId);
-};
-
-//    搜索功能
-export const getstuRepSearch = (courseId, search) => {
-  return request.evaluation.get(
-    `/dynamic/portrait/testPaperInfo?courseId=${courseId}&search=${search}`
-  );
-};
-
 //    获取评价
 export const getReportEvaluation = (classroomId, stuId, courseId, paperId) => {
   return request.evaluation.get(
-    `/dynamic/portrait/studentPaper?classroomId=${classroomId}&stuId=${stuId}&courseId=${courseId}&paperId=${paperId}`
+    `/dynamic/portrait/studentPaper?classroomId=${classroomId}&stuId=${stuId}&courseId=${courseId}&paperId=${paperId}&simulationOnly=true`
   );
 };
 
@@ -69,7 +58,7 @@ export const getCourseList = obsid => {
 //    课堂评价
 export const getCourseEvaluation = (classroomId, courseId, num) => {
   return request.evaluation.get(
-    `/dynamic/portrait/classroom?classroomId=${classroomId}&courseId=${courseId}&num=${num}`
+    `/dynamic/portrait/classroom?classroomId=${classroomId}&courseId=${courseId}&num=${num}&simulationOnly=true`
   );
 };
 
@@ -83,7 +72,7 @@ export const getCourseSearch = (courseId, search) => {
 // 获取总体评价次数
 export const getEvaluationTimes = (courseId, classroomId) => {
   return request.evaluation.get(
-    `/dynamic/portrait/getEvalTotal?courseId=${courseId}&classroomId=${classroomId}`
+    `/dynamic/portrait/getEvalTotal?courseId=${courseId}&classroomId=${classroomId}&simulationOnly=true`
   );
 };
 

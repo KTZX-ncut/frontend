@@ -74,8 +74,8 @@ const classroomIdRef = ref(
 console.log('clasrom', classroomIdRef.value);
 
 const labelStore = useLabel();
-const { fetchTypeEva, fetchLabelList } = labelStore;
-const { typeEvaList, labelList } = storeToRefs(labelStore);
+const { fetchTypeEva } = labelStore;
+const { typeEvaList } = storeToRefs(labelStore);
 
 const isCourseManager = ref(null);
 const hasChooseClassroom = ref(false);
@@ -228,16 +228,18 @@ const generate = async () => {
   await getTypeData();
   console.log('cls', classroomIdRef.value);
   await fetchTypeEva(classroomIdRef.value);
-  await fetchLabelList(classroomIdRef.value);
+
   console.log('type', typeList.value);
-  console.log('label', labelList.value);
+  console.log('label'.value);
+  percentMap.value.clear();
   typeList.value.map(t => {
-    console.log(t);
     percentMap.value.set(t.id, t.percent);
   });
-  Object.entries(typeEvaList.value).forEach(([key, value]) => {
+  Object.values(typeEvaList.value).forEach(value => {
+    const examResults = value.filter(row => percentMap.value.has(row.assessmentCategoryId));
+    if (!examResults.length) return;
     let newItem = { totalScore: 0 };
-    value.map((s, index) => {
+    examResults.forEach((s, index) => {
       newItem['username'] = s.studentName;
       newItem[s.assessmentCategoryName] = s.achievementScore;
       newItem[s.assessmentCategoryId] = {
@@ -245,7 +247,7 @@ const generate = async () => {
         name: s.assessmentCategoryName,
         score: s.achievementScore
       };
-      newItem['final'] = s.final || 0;
+      newItem['final'] = Number(s.achievementScore) || 0;
       newItem['stuno'] = s.stuNo;
       newItem['seq'] = index + 1;
       newItem['totalScore'] = Number(newItem['totalScore']) + Number(s.achievementScore) || 0;

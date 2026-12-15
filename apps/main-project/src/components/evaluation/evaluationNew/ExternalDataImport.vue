@@ -37,6 +37,10 @@
       </el-form-item>
     </el-form>
 
+    <p class="import-format-hint">
+      Excel 前三列依次为「学号」「姓名」「专业」。请填写当前课堂名单中的专业名称，后续各列填写考核项目及成绩。
+    </p>
+
     <el-divider />
 
     <!-- 标签管理部分 -->

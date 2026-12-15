@@ -44,13 +44,15 @@
 
     <div class="dragwrapper">
       <el-table
+        ref="table"
+        row-key="id"
         class="elTable custom-table"
         :data="portraitStore.testLists"
         :border="true"
         style="width: 100%"
         :header-cell-style="{ textAlign: 'center' }"
         :cell-style="{ textAlign: 'center' }"
-        @select-all="handleSelectAll"
+        @select-all="handleSelectionChange"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" />
@@ -68,7 +70,7 @@
       </el-table>
 
       <GraphChart :store="portraitStore">
-        <template #title>已交作业学生名单</template>
+        <template #title>模拟作答学生名单</template>
         <template #GraphItem>
           <List
             @close="handleClose"
@@ -83,10 +85,10 @@
       :studentList="portraitStore.testInfo"
       :store="portraitStore"
       :isDefault="false"
-      :handleSelectAll="handleSelectTestAll"
+      :handleSelectAll="handleSelectionTestChange"
       :handleSelectionChange="handleSelectionTestChange"
     >
-      <template #title>作业总览</template>
+      <template #title>模拟试卷总览</template>
       <template #footer>
         <div style="position: absolute; left: 50%; bottom: 5%; transform: translate(-50%, -50%)">
           <el-button type="primary" @click="handleBack">返回</el-button>
@@ -94,268 +96,214 @@
         </div>
       </template>
     </DynamicStudentList>
+    <el-dialog v-model="studentDialog" title="选择生成画像的学生" width="540px">
+      <el-select v-model="studentIds" multiple filterable clearable collapse-tags
+        placeholder="按姓名或学号搜索" style="width: 100%">
+        <el-option v-for="student in students" :key="String(student.userId)"
+          :value="String(student.userId)"
+          :label="[student.userName, student.stuNo ?? student.stuno].filter(Boolean).join(' · ')" />
+      </el-select>
+      <template #footer>
+        <el-button @click="studentDialog = false">返回</el-button>
+        <el-button type="success" :disabled="!studentIds.length" :loading="generating"
+          @click="generatePortrait">确认</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
- defineOptions({ name: 'PortraitMangtai数据测试版' });
-import Header from '@/views/page/components/header/index.ai数据测试版.vue';
-import DynamicStudentList from '@/components/dynamicEvaluation/PublicCpns/DynamicStudentList.ai数据测试版.vue';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { DeleteFilled, SwitchButton, Top } from '@element-plus/icons-vue';
 import Sortable from 'sortablejs';
+import DynamicStudentList from '@/components/dynamicEvaluation/PublicCpns/DynamicStudentList.ai数据测试版.vue';
 import List from '@/components/dynamicEvaluation/PublicCpns/List.ai数据测试版.vue';
-import parseJWT from '../../../utils/parseJWT.js';
 import GraphChart from '@/components/dynamicEvaluation/PublicCpns/GraphChart.ai数据测试版.vue';
-import { getCourseId } from '@/utils/searchCourseId.ai数据测试版.js';
-import { ref, reactive, computed, onMounted, nextTick } from 'vue';
+import { getAISimulationDetail, getAISimulationList } from '@/api/exam.js';
+import request from '@/utils/request.ai数据测试版.js';
 import usePortrait from '@/stores/dynamicEvaluation/portraitStore.ai数据测试版.js';
-import { ElMessage } from 'element-plus';
-import { Upload } from 'vxe-pc-ui';
-import arraysEqual from '../../../utils/arrayEqual.js';
-/* ********************变量定义******************** */
-// props定义
-// 普通变量
-// 作业列表表头
-const titles = [
-  { prop: 'testName', label: '考试名称' },
-  { prop: 'classroomName', label: '课堂名称' },
-  { prop: 'courseName', label: '课程名称' },
-  { prop: 'creator', label: '创建人' }
-];
+import parseJWT from '@/utils/parseJWT.js';
+import { getCourseId } from '@/utils/searchCourseId.ai数据测试版.js';
 
-const generating = ref(false);
-
-const courseId = ref('');
-
-const classroomId = ref('');
-
-const attendList = ref([]);
-
-// 进行浅比较数组
-const originList = ref([]);
-
-const selectionData = ref([]);
-
-const selectTests = ref([]);
-
-const rankingList = ref([]);
-
-// titleList是固定写死的，定义在PortraitMangt中即可
+const portraitStore = ref({
+  testLists: [], testInfo: [], submitTestsLists: [],
+  chartVisible: false, listVisible: false,
+  setChartVisible(value) { this.chartVisible = value; },
+  setListVisible(value) { this.listVisible = value; }
+}).value;
+const titles = [{ prop: 'testName', label: '考试名称' }];
 const titleList = [
   { prop: 'userName', label: '姓名' },
   { prop: 'stuNo', label: '学号' },
   { prop: 'obsName', label: '专业' }
 ];
+const taskStore = usePortrait();
+const table = ref(null);
+const generating = ref(false);
+const selectionData = ref([]);
+const selectTests = ref([]);
+const simulationPapers = ref([]);
+const studentDialog = ref(false);
+const students = ref([]);
+const studentIds = ref([]);
+const selectedPaperIds = ref([]);
+const classroomId = String(parseJWT(sessionStorage.getItem('token')).obsid);
+const storageKey = 'debug-portrait-papers:' + classroomId;
+let sortable;
 
-// pinia状态管理
-const portraitStore = usePortrait();
+function saveList() {
+  localStorage.setItem(storageKey, JSON.stringify(portraitStore.testLists.map(row => row.id)));
+}
 
-/* ********************方法定义******************** */
-
-const initSort = () => {
-  const table = document.querySelector('.elTable .el-table__body-wrapper tbody');
-  Sortable.create(table, {
-    group: 'shared',
-    animation: 150,
-    ghostClass: 'sortable-ghost', //拖拽样式
-    easing: 'cubic-bezier(1, 0, 0, 1)',
-    onStart: item => {},
-
-    // 结束拖动事件
-    onEnd: item => {
-      setNodeSort(item.oldIndex, item.newIndex);
-    }
-  });
-};
-
-const setNodeSort = (oldIndex, newIndex) => {
-  // 使用arr复制一份表格数组数据
-  // let arr = myArray.value;
-  let arr = portraitStore.testLists;
-  const currentRow = arr.splice(oldIndex, 1)[0];
-  arr.splice(newIndex, 0, currentRow);
-  // 原数组置空
-  portraitStore.setTestList([]);
-  nextTick(async () => {
-    portraitStore.setTestList(arr);
-    // 数据处理
-    attendList.value = portraitStore.testLists.map(item => item.paperId);
-    // // 提交后后台数据进行排序
-    rankingList.value = portraitStore.testLists.map(item => item.id);
-  });
-};
-
-const handleUpload = async () => {
-  // 获取作业列表
-  const { code, msg } = await portraitStore.fetchAllTests(classroomId.value);
-  if (!(code === 200 && msg === 'success')) {
-    ElMessage({
-      type: 'error',
-      message: msg
-    });
-    return;
+async function loadPapers() {
+  const papers = [];
+  const size = 50;
+  for (let page = 1; ; page++) {
+    const { data } = await getAISimulationList({ page, size });
+    if (!Array.isArray(data?.records)) throw new Error('模拟试卷列表格式有误');
+    papers.push(...data.records.map(row => ({
+      ...row, id: String(row.id), testId: String(row.id), testName: row.name
+    })));
+    if (!data.records.length || papers.length >= Number(data.total)) break;
   }
-  portraitStore.setListVisible(true);
-};
+  simulationPapers.value = papers;
+}
 
-const handleSelectTestAll = selection => {
-  selectTests.value = selection;
-};
-const handleSelectionTestChange = selection => {
-  selectTests.value = selection;
-};
-
-const handleDelete = async () => {
-  if (selectionData.value.length === 0) {
-    ElMessage({
-      type: 'warning',
-      message: '还未选择需要删除作业'
-    });
-    return;
-  }
-  let arr = selectionData.value.map(item => item.id);
-  const { code, msg } = await portraitStore.fetchDelStuList(arr);
-  if (!(code === 200 && msg === 'success')) {
-    ElMessage({
-      type: 'error',
-      message: msg
-    });
-    return;
-  }
-  ElMessage({
-    type: 'success',
-    message: '成功'
-  });
-  await portraitStore.fetchTestList(parseJWT(sessionStorage.getItem('token')).obsid);
-};
-
-const handleBack = () => {
-  portraitStore.setListVisible(false);
-};
-
-const handleConfirm = async () => {
-  if (selectTests.value.length === 0) {
-    ElMessage({
-      type: 'warning',
-      message: '您还未选择作业！'
-    });
-    return;
-  }
-  const { code, msg, data } = await portraitStore.fetchInsertTests(selectTests.value);
-  if (!(code === 200 && data)) {
-    ElMessage({
-      type: 'error',
-      message: msg
-    });
-    return;
-  } else {
-    ElMessage({
-      type: 'success',
-      message: '插入成功'
-    });
-  }
-  await portraitStore.fetchTestList(classroomId.value);
-  handleBack();
-};
-
-const handleGenerate = async () => {
-  if (selectionData.value.length === 0) {
-    ElMessage({
-      type: 'warning',
-      message: '还未选择需要参与评价作业！'
-    });
-    return;
-  }
+async function handleUpload() {
   generating.value = true;
-  // let arr = [];
-  const attendSet = new Set(attendList.value);
-  const arr = selectionData.value
-    .filter(item => attendSet.has(item.paperId))
-    .map(item => item.paperId);
-
-  if (!arraysEqual(originList.value, rankingList.value)) {
-    const { code, msg } = await portraitStore.fetchChangeOrder(
-      classroomId.value,
-      rankingList.value
-    );
-    if (code !== 200) {
-      ElMessage({
-        type: 'error',
-        message: msg
-      });
-      return;
-    }
+  try {
+    await loadPapers();
+    const currentIds = new Set(portraitStore.testLists.map(row => row.id));
+    portraitStore.testInfo = simulationPapers.value.filter(row => !currentIds.has(row.id));
+    selectTests.value = [];
+    portraitStore.setListVisible(true);
+  } catch (error) {
+    ElMessage.error(error?.message || '读取模拟试卷失败');
+  } finally {
+    generating.value = false;
   }
-  // 发送计算请求
-  const { code, msg } = await portraitStore.fetchGenerateInstant(
-    courseId.value,
-    classroomId.value,
-    [],
-    arr
-  );
-  if (code !== 200) {
-    ElMessage({
-      type: 'error',
-      message: msg
-    });
+}
+
+function handleSelectionTestChange(selection) { selectTests.value = selection; }
+function handleSelectionChange(selection) { selectionData.value = selection; }
+function handleBack() { portraitStore.setListVisible(false); }
+function handleClose() { portraitStore.submitTestsLists = []; }
+
+function handleConfirm() {
+  if (!selectTests.value.length) return ElMessage.warning('请先选择模拟试卷');
+  portraitStore.testLists.push(...selectTests.value);
+  saveList();
+  handleBack();
+}
+
+async function handleDelete() {
+  const ids = new Set(selectionData.value.map(row => row.id));
+  if (!ids.size) return ElMessage.warning('请先选择要移除的模拟试卷');
+  try {
+    await ElMessageBox.confirm('从画像数据管理移除所选试卷？模拟作答会保留。', '删除数据');
+  } catch {
     return;
   }
-  generating.value = false;
-  ElMessage({
-    type: 'success',
-    message: msg
-  });
-};
+  portraitStore.testLists = portraitStore.testLists.filter(row => !ids.has(row.id));
+  saveList();
+}
 
-const handleSingleClick = async scope => {
-  // 此处通过scope中的id或相关信息发送请求得到已交对应作业的学生列表
-  console.log(scope.row);
-  // 通过scope.row.catelog字段来判断发送请求类别
-  // 如果scope.row.catelog === 3则调用王工接口，否则调用实验室接口
-  if (scope.row.catelog === '3') {
-    await portraitStore.fetchExpStuList(scope.row.testId, scope.row.classroomName);
+async function handleSingleClick({ row }) {
+  try {
+    const { data } = await getAISimulationDetail(row.id);
+    portraitStore.submitTestsLists = (data?.students || []).map(student => ({
+      ...student, stuNo: student.stuNo ?? student.stuno
+    }));
     portraitStore.setChartVisible(true);
-    return;
+  } catch (error) {
+    ElMessage.error(error?.message || '读取模拟学生名单失败');
   }
-  // 发送请求获取名单
-  const { code, msg } = await portraitStore.fetchSubmitList(scope.row.testId);
-  if (!(code === 200 && msg === 'success')) {
-    ElMessage({
-      type: 'error',
-      message: msg
+}
+
+async function handleGenerate() {
+  const checked = new Set(selectionData.value.map(row => row.id));
+  const papers = portraitStore.testLists.filter(row => checked.has(row.id));
+  if (!papers.length) return ElMessage.warning('请先选择参与评价的模拟试卷');
+  if (papers.some(row => row.status !== 'graded')) return ElMessage.warning('请先完成所选试卷的判卷');
+  generating.value = true;
+  try {
+    const details = await Promise.all(papers.map(row => getAISimulationDetail(row.id)));
+    const roster = new Map();
+    for (const { data } of details) {
+      const scored = new Set((data.scores || []).map(row => String(row.studentId)));
+      for (const student of data.students || []) {
+        if (scored.has(String(student.userId))) roster.set(String(student.userId), student);
+      }
+    }
+    if (!roster.size) return ElMessage.warning('所选试卷没有已评分的模拟作答');
+    students.value = [...roster.values()];
+    studentIds.value = [...roster.keys()];
+    selectedPaperIds.value = papers.map(row => row.id);
+    studentDialog.value = true;
+  } catch (error) {
+    ElMessage.error(error?.message || '读取模拟学生失败');
+  } finally {
+    generating.value = false;
+  }
+}
+
+async function generatePortrait() {
+  generating.value = true;
+  try {
+    const course = await getCourseId(classroomId);
+    if (!course.data) throw new Error('无法获取当前课堂对应的课程');
+    const result = await request.evaluation.post('/dynamic/portrait/calculate', {
+      courseId: course.data, classroomId, simulationOnly: true,
+      stuIdList: studentIds.value, paperIdList: selectedPaperIds.value
     });
-    return;
+    if (!result?.data) throw new Error('提交画像计算失败');
+    taskStore.setTaskId(result.data);
+    studentDialog.value = false;
+    ElMessage.success('已提交模拟画像计算');
+  } catch (error) {
+    ElMessage.error(error?.message || '提交画像计算失败');
+  } finally {
+    generating.value = false;
   }
-  portraitStore.setChartVisible(true);
-};
-
-const handleClose = () => {
-  portraitStore.setSubmitTestsLists([]);
-};
-
-const handleSelectAll = selection => {
-  selectionData.value = selection;
-};
-const handleSelectionChange = selection => {
-  selectionData.value = selection;
-};
+}
 
 onMounted(async () => {
-  classroomId.value = parseJWT(sessionStorage.getItem('token')).obsid;
-  await portraitStore.fetchTestList(classroomId.value);
-  const { code, msg, data } = await getCourseId(classroomId.value);
-  if (code === 200 && msg === 'success') {
-    courseId.value = data;
+  generating.value = true;
+  try {
+    await loadPapers();
+    const saved = localStorage.getItem(storageKey);
+    const byId = new Map(simulationPapers.value.map(row => [row.id, row]));
+    portraitStore.testLists = saved === null
+      ? simulationPapers.value.slice()
+      : JSON.parse(saved).map(id => byId.get(id)).filter(Boolean);
+    await nextTick();
+    const body = table.value?.$el.querySelector('.el-table__body-wrapper tbody');
+    if (!body) return;
+    sortable = Sortable.create(body, {
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+      onEnd({ oldIndex, newIndex, item, from }) {
+        if (oldIndex === newIndex) return;
+        item.remove();
+        from.insertBefore(item, from.children[oldIndex] || null);
+        const reordered = portraitStore.testLists.slice();
+        const [row] = reordered.splice(oldIndex, 1);
+        reordered.splice(newIndex, 0, row);
+        portraitStore.testLists = reordered;
+        saveList();
+      }
+    });
+  } catch (error) {
+    ElMessage.error(error?.message || '读取模拟试卷失败');
+  } finally {
+    generating.value = false;
   }
-  // attendList.value = portraitStore.testLists.map(item => item.paperId);
-  // rankingList.value = portraitStore.testLists.map(item => item.id);
-  portraitStore.testLists.forEach(item => {
-    attendList.value.push(item.paperId);
-    rankingList.value.push(item.id);
-    originList.value.push(item.id);
-  });
-  initSort();
 });
+onBeforeUnmount(() => sortable?.destroy());
 </script>
+
+
 
 <style lang="less" scoped>
 .container {

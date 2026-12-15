@@ -9,7 +9,9 @@ const useEvaluationNew = defineStore('evaluationNewai数据测试版', () => {
   const fetchType = async ({ courseId, current, size }) => {
     const { data, code, msg } = await getType(courseId, current, size);
     if (code === 200 && msg === 'success') {
-      typeList.value = data.records;
+      const exam = data.records.find(item => item.categoryName?.trim() === '考试')
+        ?? data.records.find(item => item.categoryName?.trim() === '期末考试');
+      typeList.value = exam ? [{ ...exam, categoryName: '考试', percent: 1 }] : [];
     }
   };
 

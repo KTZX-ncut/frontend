@@ -76,7 +76,7 @@ export const getExternalAssessmentList = (id: string, filter?: boolean) => {
 // 一键计算
 export const calculateExternalAssessment = (classroomId: string): Promise<UniExport> => {
   return request.evaluation.get(
-    `/reach-evaluation/calculate?classroomId=${classroomId}`,
+    `/reach-evaluation/calculate?classroomId=${classroomId}&examOnly=true`,
     {},
     {
       timeout: 120000
@@ -88,20 +88,20 @@ export const calculateExternalAssessment = (classroomId: string): Promise<UniExp
 // 考核类别
 export const getTypeEvaluation = (classroomId: string) => {
   return request.evaluation.get(
-    `reach-evaluation/getReachCategoryEvaluation?classroomId=${classroomId}`
+    `reach-evaluation/getReachCategoryEvaluation?classroomId=${classroomId}&simulationOnly=true`
   );
 };
 
 // 考核目标
 export const getAimEvaluation = (classroomId: string) => {
   return request.evaluation.get(
-    `reach-evaluation/getReachObjectiveEvaluation?classroomId=${classroomId}`
+    `reach-evaluation/getReachObjectiveEvaluation?classroomId=${classroomId}&simulationOnly=true`
   );
 };
 
 // 所有学生id
 export const getIdStuList = (classroomId: string) => {
-  return request.evaluation.get(`/reach-evaluation/getUserIdList?classroomId=${classroomId}`);
+  return request.evaluation.get(`/reach-evaluation/getUserIdList?classroomId=${classroomId}&simulationOnly=true`);
 };
 
 // 根据考核id查询学生

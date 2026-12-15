@@ -7,7 +7,7 @@
     :graphList="lists"
     :titleList="titles"
     @flushList="handleFlushList"
-    keyword="请输入课堂名称关键字检索"
+    keyword="请输入模拟试卷名称关键字检索"
   />
   <!-- 课堂列表结束 -->
   <DynamicStudentList
@@ -23,7 +23,7 @@
   <!-- 课堂画像图表 -->
   <GraphChart :store="studentReportStore">
     <template #title
-      >学生作业评价报告：{{ stuInfo.paperName }} - {{ stuInfo.stuname }}({{
+      >学生模拟试卷评价报告：{{ stuInfo.paperName }} - {{ stuInfo.stuname }}({{
         stuInfo.stuNo
       }})</template
     >
@@ -92,7 +92,7 @@ const mainStore = useMain();
 
 /* ********************课堂数据定义******************** */
 const titles = [
-  { prop: 'testName', label: '考试/作业名称' }, //大
+  { prop: 'testName', label: '模拟试卷名称' }, //大
   { prop: 'paperName', label: '试卷名称' },
   { prop: 'classroomName', label: '课堂' }, //小
   { prop: 'courseName', label: '课程' }, //小
@@ -143,8 +143,8 @@ const handleCellClick = (row, column, cell) => {
     stuInfo.courseId = courseId.value;
     stuInfo.paperName = row.paperName;
     // 控制学生列表是否可见
+    studentLists.value = [];
     studentReportStore.setListVisible(true);
-    console.log(row.id);
     initStudent(row.testId);
   }
 };
@@ -184,10 +184,8 @@ const stuListCellClick = async (row, column, cell) => {
       stuInfo.paperId
     );
     if (!(code === 200 && msg === 'success')) {
-      ElMessage({
-        type: 'error',
-        message: msg
-      });
+      ElMessage.error(msg || '读取模拟试卷评价失败');
+      return;
     }
     studentReportStore.setChartVisible(true);
     initChart();

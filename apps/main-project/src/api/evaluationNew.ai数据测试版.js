@@ -90,17 +90,19 @@ export const getCourseId = classroomId => {
 
 // 绑定考核项和课程目标
 export const bindTypeAim = inputList => {
-  return request.evaluation.post('/fe/assessment-items/batch/add', inputList);
+  return request.evaluation.post('/fe/assessment-items/batch/add?simulationOnly=true', inputList);
 };
 
 // 查看考核项
-export const getbindType = (courseId, size, current, categoryId, objectiveId) => {
+export const getbindType = (courseId, size, current, categoryId, objectiveId, classroomId) => {
   return request.evaluation.get(
-    `/fe/assessment-items/list?current=${current}&size=${size}&courseId=${courseId}&categoryId=${categoryId}&objectiveId=${objectiveId}`
+    `/fe/assessment-items/list?current=${current}&size=${size}&courseId=${courseId}&categoryId=${categoryId}&objectiveId=${objectiveId}&simulationOnly=true&classroomId=${encodeURIComponent(classroomId || '')}`
   );
 };
 
 // 删除考核项
-export const delbindType = delList => {
-  return request.evaluation.delete('/fe/assessment-items/batch/delete', { data: delList });
+export const delbindType = (delList, classroomId) => {
+  return request.evaluation.delete('/fe/assessment-items/batch/delete', {
+    params: { simulationOnly: true, classroomId }, data: delList
+  });
 };

@@ -1,11 +1,13 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { bindTypeAim, delbindType, getbindType, getCourseId, getTest } from '@/api/evaluationNew.ai数据测试版.js';
+import { listDebugSimulationPapers } from '@/api/exam.js';
+import { bindTypeAim, delbindType, getbindType, getCourseId } from '@/api/evaluationNew.ai数据测试版.js';
 import { updateAim } from '@/api/evaluationNew.ai数据测试版.js';
 
 const useItem = defineStore('itemai数据测试版', () => {
 
-const testList = ref([]);
+const testList = ref({ testPaper: [], practice: [] });
+  const currentClassroom = ref('');
   const courseId = ref();
   const isShow = ref(false);
   const categoryId = ref();
@@ -33,10 +35,16 @@ const testList = ref([]);
   };
 
   const fetchTest = async ({ classroomId }) => {
-    const { data, code, msg } = await getTest(classroomId);
-    if (code === 200 && msg === 'success') {
-      testList.value = data;
-    }
+    currentClassroom.value = classroomId || '';
+    testList.value = { testPaper: [], practice: [] };
+    if (!classroomId) return;
+    const papers = await listDebugSimulationPapers();
+    testList.value.testPaper = papers
+      .filter(paper => String(paper.classroomId) === String(classroomId))
+      .map(paper => ({
+        typeId: String(paper.id), itemName: paper.name, itemType: '考试',
+        classroomId, courseId: courseId.value, source: 0
+      }));
   };
 
   const fetchCourseId = async classroomId => {
@@ -50,12 +58,12 @@ const testList = ref([]);
   };
 
   const fetchGetBind = async (courseId, size, current, categoryId, objectiveId) => {
-    const { data } = await getbindType(courseId, size, current, categoryId, objectiveId);
+    const { data } = await getbindType(courseId, size, current, categoryId, objectiveId, currentClassroom.value);
     bindList.value = data.records;
   };
 
   const fetchDelBind = async delList => {
-    const data = await delbindType(delList);
+    const data = await delbindType(delList, currentClassroom.value);
     return data;
   };
 

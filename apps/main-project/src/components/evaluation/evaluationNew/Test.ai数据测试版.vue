@@ -16,7 +16,7 @@
           <el-dropdown>
             <div class="flex items-center justify-between gap-6 mb-4 mt-4">
               <el-input
-                title="平时作业"
+                title="考试"
                 style="width: 240px"
                 disabled
                 :placeholder="props.categoryName"
@@ -50,7 +50,7 @@
             style="width: 100%"
           >
             <el-table-column type="selection" width="55" />
-            <el-table-column label="作业/实验名称">
+            <el-table-column label="模拟试卷名称">
               <template #default="scope">
                 <div style="display: flex; align-items: center">
                   <span>{{ scope.row.itemName }}</span>
@@ -133,7 +133,7 @@ const handleShow = async () => {
 
 const mapping = type => {
   switch (type) {
-    case '作业':
+    case '考试':
       filterData.value = testList.value.testPaper;
       break;
     case '实验':
@@ -175,7 +175,7 @@ const submitUpload = async () => {
   }
   const { code, msg } = await fetchBind(inputList.value);
   await fetchTest({ classroomId: props.classroomId });
-  filterData.value = mapping(itemType.value);
+  mapping(itemType.value);
   itemType.value = '';
   ElMessage({
     type: code === 200 ? 'success' : 'error',

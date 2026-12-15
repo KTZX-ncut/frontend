@@ -219,10 +219,37 @@
       :close-on-click-modal="true"
       style="width: 50vw; padding-top: 0; height: 78vh"
       @close="handleBack"
+      :before-close="closeReport"
       v-model="createReport"
     >
       <div style="height: 100%" v-loading="creating">
         <div class="wrapper">
+          <template v-if="isFormative">
+            <h2 style="margin-top: 0">生成形成性画像</h2>
+            <el-form label-position="top">
+              <el-form-item label="参与计算的模拟试卷">
+                <el-select v-model="paperIds" multiple filterable clearable collapse-tags
+                  :loading="loadingPapers" :disabled="creating" placeholder="选择试卷" style="width: 100%">
+                  <el-option v-for="paper in papers" :key="String(paper.paperId)"
+                    :value="String(paper.paperId)" :label="paper.testName || paper.paperName" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="参与计算的学生">
+                <el-select v-model="stuIdList" multiple filterable clearable collapse-tags
+                  :disabled="creating" placeholder="按姓名或学号搜索" style="width: 100%">
+                  <el-option v-for="student in tableData" :key="String(student.userId)"
+                    :value="String(student.userId)" :label="[student.userName, student.stuno].filter(Boolean).join(' · ')" />
+                </el-select>
+              </el-form-item>
+            </el-form>
+            <el-alert v-if="paperError" :title="paperError" type="warning" :closable="false" />
+            <p>本次选中 {{ paperIds.length }} 份试卷、{{ stuIdList.length }} 名学生。课堂画像按本次选中的范围重算。</p>
+            <el-button :disabled="creating" @click="handleBack">返回</el-button>
+            <el-button type="primary" :loading="creating"
+              :disabled="loadingPapers || !paperIds.length || !stuIdList.length"
+              @click="handleConfirm">生成画像</el-button>
+          </template>
+          <template v-else>
           <h2 style="margin-top: 0">学生列表</h2>
           <div
             style="
@@ -260,6 +287,7 @@
               <el-button type="success">确认</el-button>
             </template>
           </el-popconfirm>
+          </template>
         </div>
       </div>
     </el-dialog>
@@ -280,6 +308,9 @@ import { storeToRefs } from 'pinia';
 import useTeacherInClass from '@/stores/useTeacherInClass.ai数据测试版.js';
 import parseJWT from '../../../utils/parseJWT';
 import InsertStudent from '@/components/course/Classroommangt/StudentsListCpns/InsertStudent.ai数据测试版.vue';
+import { listDebugSimulationPapers } from '@/api/exam.js';
+import { getSimulationStudentIds } from '@/api/dynamic.ai数据测试版.js';
+import simulationRequest from '@/utils/request.ai数据测试版.js';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { getCourseId } from '@/utils/searchCourseId.ai数据测试版.js';
 import { ref, reactive, computed, onMounted, watch } from 'vue';
@@ -328,8 +359,40 @@ const titleList = [
 
 const createReport = ref(false);
 
-const handleCreateReport = () => {
+const isFormative = computed(() => route.name === 'GraphListai数据测试版');
+const papers = ref([]);
+const paperIds = ref([]);
+const loadingPapers = ref(false);
+const paperError = ref('');
+
+const handleCreateReport = async () => {
   createReport.value = true;
+  if (!isFormative.value) return;
+
+  const selected = selectedData.value.length
+    ? selectedData.value
+    : tableData.value.filter(student => student.dynamicState);
+  stuIdList.value = [...new Set(selected.map(student => String(student.userId)))];
+  paperIds.value = [];
+  papers.value = [];
+  paperError.value = '';
+  loadingPapers.value = true;
+  const currentClassroom = classroomId.value;
+  try {
+    const data = await listDebugSimulationPapers();
+    if (currentClassroom !== classroomId.value) return;
+    papers.value = data.filter(paper => String(paper.classroomId) === String(currentClassroom))
+      .map(paper => ({ ...paper, paperId: String(paper.id), testName: paper.name }));
+    if (!papers.value.length) paperError.value = '当前课堂暂无已判卷的模拟试卷';
+  } catch (error) {
+    paperError.value = error.message || '试卷加载失败';
+  } finally {
+    loadingPapers.value = false;
+  }
+};
+
+const closeReport = done => {
+  if (!creating.value && !loadingPapers.value) done();
 };
 
 const handleDynamic = () => {
@@ -402,6 +465,8 @@ const handleChange = async (value, scope, flag) => {
 };
 
 const handleConfirm = async () => {
+  if (creating.value || (isFormative.value &&
+      (loadingPapers.value || !paperIds.value.length || !stuIdList.value.length))) return;
   creating.value = true;
 
   // 思政价值
@@ -422,9 +487,6 @@ const handleConfirm = async () => {
 
   // 达成性评价
   if (route.name !== 'GraphListai数据测试版') {
-    if (resetList.value.size > 0) {
-      await TeacherInClassStore.putAttendEvaluationAchievement(Array.from(resetList.value.values()));
-    }
     const { code, msg } = await fetchExternalAssessmenCalc(classroomId.value);
     if (code === 200) {
       ElMessage.success('评价成功');
@@ -437,32 +499,20 @@ const handleConfirm = async () => {
     return;
   }
 
-  // 生成画像与改变学生状态，形成性
-  const { code, msg, data } = await TeacherInClassStore.generatePortraitInstant(
-    courseId.value,
-    classroomId.value,
-    stuIdList.value
-  );
-  if (!(code === 200 && data)) {
-    ElMessage({
-      type: 'error',
-      message: msg
+  try {
+    const { code, msg, data } = await simulationRequest.evaluation.post('/dynamic/portrait/calculate', {
+      courseId: courseId.value, classroomId: classroomId.value, simulationOnly: true,
+      stuIdList: stuIdList.value, paperIdList: paperIds.value
     });
-    creating.value = false;
-    return;
-  } else {
-    ElMessage({
-      type: 'success',
-      message: msg
-    });
+    if (code !== 200 || !data) throw new Error(msg || '提交形成性画像任务失败');
     portraitStore.setTaskId(data);
+    handleBack();
+    ElMessage.success('已提交形成性画像计算');
+  } catch (error) {
+    ElMessage.error(error.message || '提交形成性画像任务失败');
+  } finally {
+    creating.value = false;
   }
-  if (resetList.value.size > 0) {
-    await TeacherInClassStore.putAttendEvaluation(Array.from(resetList.value.values()));
-  }
-
-  handleBack();
-  creating.value = false;
 };
 
 const handleSelectAll = selection => {
@@ -604,14 +654,15 @@ const parseToken = parseJWT(token);
 const TeacherInClassStore = useTeacherInClass();
 const { stuList } = storeToRefs(TeacherInClassStore);
 onMounted(async () => {
-  TeacherInClassStore.fetchStudentList(parseToken).then(res => {
-    // 此处只需给tableData增加两个是否参加评价的字段
-    // filterdata是用于展示分页数据的真正绑定的是tableData中的数据
-    // unitName.value = '专业';
-    tableData.value = stuList.value;
-    filteredData.value = stuList.value;
+  Promise.all([
+    TeacherInClassStore.fetchStudentList(parseToken),
+    getSimulationStudentIds(parseToken.obsid)
+  ]).then(([, simulation]) => {
+    const ids = new Set((simulation.data || []).map(String));
+    tableData.value = stuList.value.filter(student => ids.has(String(student.userId)));
+    filteredData.value = tableData.value;
     total.value = tableData.value.length;
-  });
+  }).catch(error => ElMessage.error(error?.message || '读取模拟学生名单失败'));
   await request.course
     .get('/coursemangt/classroommangt/student/getStudentLevel')
     .then(res => {
