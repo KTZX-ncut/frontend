@@ -109,15 +109,9 @@ const valueCategories = computed(() => {
   return (valueTreeData.value || []).filter(item => item.level === 1 && !item.parentId);
 });
 
-// 当前tab下的子节点
+// 当前tab下的子节点。未选中一级时不回写默认项，否则取消会被立刻盖回
 const currentValueSubs = computed(() => {
   if (!activeValueTabId.value) {
-    // 如果没有选中tab，返回第一个tab的子节点
-    const firstCategory = valueCategories.value[0];
-    if (firstCategory && firstCategory.subs) {
-      activeValueTabId.value = String(firstCategory.id);
-      return (firstCategory.subs || []).filter(item => item.level === 2);
-    }
     return [];
   }
   // 确保 ID 类型匹配（都转为字符串比较）
@@ -127,8 +121,15 @@ const currentValueSubs = computed(() => {
 });
 
 const handleValueTabClick = (tabId) => {
+  // 再点当前一级：取消一级，并同时取消二级
+  if (String(activeValueTabId.value) === String(tabId)) {
+    activeValueTabId.value = null;
+    form.value.vids = [];
+    addHandleValueChange([]);
+    return;
+  }
+  // 点另一个一级：单选切换，并清空原来的二级
   activeValueTabId.value = tabId;
-  // 切换tab时清空选中的价值
   form.value.vids = [];
   addHandleValueChange([]);
 };
@@ -364,17 +365,8 @@ const getCourseLibValue = () => {
                 }
               } else {
                 console.warn('价值回显失败 - 未找到对应的节点，vidToRestore:', vidToRestore, 'valueTreeData:', valueTreeData.value);
-                // 如果回显失败，默认选中第一个tab
-                if (valueCategories.value.length > 0 && !activeValueTabId.value) {
-                  activeValueTabId.value = String(valueCategories.value[0].id);
-                }
               }
             }, 300);
-          } else {
-            // 如果没有需要回显的值，默认选中第一个tab
-            if (valueCategories.value.length > 0 && !activeValueTabId.value) {
-              activeValueTabId.value = String(valueCategories.value[0].id);
-            }
           }
         }
       }
