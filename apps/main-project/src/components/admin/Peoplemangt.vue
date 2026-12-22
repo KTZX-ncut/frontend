@@ -94,8 +94,12 @@
           <!--          -->
 
           <!-- 右侧搜索框和按钮 -->
-          <div>
-            <el-input v-model.lazy="searchKeyword" @input="debouncedQuerySearch" placeholder="请输入姓名关键字"
+          <div style="display: flex; align-items: center; gap: 8px">
+            <el-select v-if="activeTab === '1'" v-model="classFilter" clearable placeholder="全部班级"
+              aria-label="按班级筛选" style="width: 150px" @change="querySearch">
+              <el-option v-for="name in classOptions" :key="name" :label="name" :value="name" />
+            </el-select>
+            <el-input v-model="searchKeyword" @input="debouncedQuerySearch" placeholder="请输入姓名关键字"
               class="input-with-select" style="width: 70%;"></el-input>
             <el-button type="primary" @click="querySearch">搜索</el-button>
           </div>
@@ -238,6 +242,16 @@
                 </div>
               </template>
             </el-table-column>
+            <el-table-column prop="classname" label="班级" min-width="150">
+              <template #default="{ row }">
+                <el-input v-if="row.editingClassname" :ref="el => setInputRef(el, row)"
+                  v-model.trim="row.classname" maxlength="255"
+                  @blur="handleBlur(row, 'editingClassname', 'classname')" />
+                <div v-else style="min-height: 25px" @dblclick="handleClick(row, 'editingClassname', 'classname')">
+                  {{ row.classname || '—' }}
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column prop="personnelno" label="学号" width="120">
               <template #default="{ row }">
                 <el-input v-if="row.editingPersonnelno" :ref="el => setInputRef(el, row)"
@@ -335,6 +349,9 @@ const obsmenulist = ref([]);
 const peoplelist = ref([]);
 
 const searchKeyword = ref('');
+const classFilter = ref('');
+const classOptions = computed(() => [...new Set(peoplelist.value.map(row => row.classname).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'zh-CN')));
 
 //设置默认的aside宽度
 const asideWidth = ref(300);
@@ -438,13 +455,14 @@ const currentobsname = ref('');
 const switchTab = (tab, event) => {
   nextTick(() => {
     currentPage.value = 1;
+    classFilter.value = '';
     // 获取数据列表
     getPeopleList();
   });
   selectedRows.value = [];
 };
 
-const filteredData = ref([peoplelist.value]);
+const filteredData = ref([]);
 
 //左侧树节点点击事件
 const treeNodeClick = (data, node, event) => {
@@ -452,6 +470,7 @@ const treeNodeClick = (data, node, event) => {
   showmenu.value = true;
   currentobsid.value = data.id;
   currentobsname.value = data.obsname;
+  classFilter.value = '';
   getPeopleList();
 };
 
@@ -466,9 +485,9 @@ const getPeopleList = async () => {
         peoplelist.value = res.data;
         teacherStore.setPeopleList(res.data)
         console.log(peoplelist.value);
-        searchKeyword.value = null;
-        filteredData.value = peoplelist.value;
-        total.value = filteredData.value.length;
+        searchKeyword.value = '';
+        if (!classOptions.value.includes(classFilter.value)) classFilter.value = '';
+        querySearch();
       }
     })
     .catch(error => {
@@ -545,6 +564,7 @@ const newform = reactive({
   status: '1',
   obsid: '',
   obsname: '',
+  classname: '',
   remark: ''
 });
 
@@ -677,21 +697,16 @@ const deleteSelected = () => {
 };
 /*******************************************/
 
-const handleInput = () => {
-  if (searchKeyword.value.length >= 1) {
-    querySearch();
-  }
-};
-
 const debouncedQuerySearch = _.debounce(() => {
   querySearch();
 }, 500);
 const querySearch = () => {
-  // 处理搜索逻辑
-  if (searchKeyword.value.length >= 1 || searchKeyword.value.length === 0) {
-    filteredData.value = searchInTable(peoplelist.value, searchKeyword.value, 'username'); // 假设我们按 'username' 列搜索
-    // console.log('搜索内容:', searchKeyword.value)
-  }
+  const rows = activeTab.value === '1' && classFilter.value
+    ? peoplelist.value.filter(row => row.classname === classFilter.value)
+    : peoplelist.value;
+  filteredData.value = searchInTable(rows, searchKeyword.value, 'username');
+  total.value = filteredData.value.length;
+  currentPage.value = 1;
 };
 
 /*********************右侧表格编辑*********************/

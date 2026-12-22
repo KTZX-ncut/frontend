@@ -86,6 +86,9 @@
         <el-table-column prop="loginname" label="登录名称" />
         <el-table-column prop="userName" label="姓名" />
         <el-table-column prop="obsName" :label="unitName" />
+        <el-table-column prop="classname" label="班级" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.classname || '—' }}</template>
+        </el-table-column>
         <template
           v-if="MainStore.selectedRoute === '/homes/courseteacherhome/sizheng/portraitList'"
         >

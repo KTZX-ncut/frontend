@@ -36,6 +36,9 @@
                 <el-form-item :label="newform.catelog === '1' ? '学号' : '工号'" prop="personnelno">
                   <el-input v-model="newform.personnelno"></el-input>
                 </el-form-item>
+                <el-form-item v-if="newform.catelog === '1'" label="班级" prop="classname">
+                  <el-input v-model.trim="newform.classname" maxlength="255" clearable />
+                </el-form-item>
                 <el-form-item label="手机号" prop="phone">
                   <el-input v-model="newform.phone"></el-input>
                 </el-form-item>
@@ -450,6 +453,7 @@ const newform = reactive({
   loginname: '',
   pwd: '123456',
   personnelno: '',
+  classname: '',
   phone: '',
   catelog: '', // default value
   status: '1', // default to '有效'
@@ -520,7 +524,10 @@ const submitForm = () => {
         ElMessage.error('请选择机构');
         return;
       }
-      const { obsid, ...dataToSend } = newform;
+      const { obsid, classname, ...dataToSend } = newform;
+      if (newform.catelog === '1') {
+        dataToSend.classname = classname;
+      }
       dataToSend.obsid = Array.isArray(obsid) ? obsid[obsid.length - 1] : obsid;
       dataToSend.obsname = selectedObsName;
       console.log(dataToSend);

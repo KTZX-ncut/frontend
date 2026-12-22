@@ -22,9 +22,10 @@
       </div>
       <div class="searchInput">
         <el-input
-          v-model.lazy="searchKeyword"
+          v-model="searchKeyword"
+          clearable
           @input="debouncedQuerySearch"
-          placeholder="请输入姓名关键字"
+          placeholder="请输入姓名或班级"
           class="input-with-select"
           style="width: 200px; margin-right: 0.8vw"
         ></el-input>
@@ -40,8 +41,11 @@
           }}</template>
         </el-table-column>
         <el-table-column property="loginname" label="登录名称" width="120" />
-        <el-table-column property="username" label="姓名" width="240" show-overflow-tooltip />
+        <el-table-column property="username" label="姓名" min-width="120" show-overflow-tooltip />
         <el-table-column property="obsname" label="专业" />
+        <el-table-column prop="classname" label="班级" min-width="120" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.classname || '—' }}</template>
+        </el-table-column>
       </el-table>
     </div>
     <el-button style="margin-right: 10px" @click="closeInserStudent">关闭</el-button>
@@ -51,7 +55,6 @@
 </template>
 
 <script setup>
-import { searchInTable } from '@/utils/searchInTable.js';
 import request from '../../../../utils/request';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { findNodebyId } from '@/utils/findNodebyId.js';
@@ -79,7 +82,15 @@ const placeholderText = ref('请选择');
 
 const currentobsId = ref('');
 
-const filteredData = ref([]);
+const students = ref([]);
+const appliedKeyword = ref('');
+const filteredData = computed(() => {
+  const keyword = appliedKeyword.value;
+  if (!keyword) return students.value;
+  return students.value.filter(student =>
+    [student.username, student.classname].some(value => value?.toLowerCase().includes(keyword))
+  );
+});
 
 const currentobsname = ref('');
 
@@ -101,14 +112,15 @@ const nodeClick = (data, node, event) => {
 
 // *****************搜索框逻辑***********
 const getPeopleList = () => {
+  const obsid = currentobsId.value;
+  searchKeyword.value = '';
+  appliedKeyword.value = '';
+  students.value = [];
   request.admin
-    .get('/sysmangt/personnelmangt/student?obsid=' + currentobsId.value + '&catelog=1')
-    // .get('/sysmangt/units/student')
+    .get('/sysmangt/personnelmangt/student?obsid=' + obsid + '&catelog=1')
     .then(res => {
-      if (res.code === 200) {
-        // peoplelist.value = res.data;
-        searchKeyword.value = null;
-        filteredData.value = res.data;
+      if (res.code === 200 && currentobsId.value === obsid) {
+        students.value = res.data;
       }
     });
 };
@@ -137,11 +149,7 @@ const debouncedQuerySearch = _.debounce(() => {
   querySearch();
 }, 500);
 const querySearch = () => {
-  // 处理搜索逻辑
-  if (searchKeyword.value.length >= 1 || searchKeyword.value.length === 0) {
-    filteredData.value = searchInTable(filteredData.value, searchKeyword.value, 'username'); // 假设我们按 'username' 列搜索
-    // console.log('搜索内容:', searchKeyword.value)
-  }
+  appliedKeyword.value = searchKeyword.value.trim().toLowerCase();
 };
 const nodes = ref([]);
 // const nodesMap = reactive(new Map());

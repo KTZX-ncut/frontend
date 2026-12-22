@@ -512,6 +512,26 @@ const routes = [
         name: 'AISimulation',
         component: () => import('@/views/page/taskMgmt/aiSimulation/index.vue')
       },
+      {
+        path: pathHeader + '/exam/test/testmangt/aiSimulationColdStart/persona',
+        name: 'AISimulationPersona',
+        component: () => import('@/views/page/taskMgmt/aiSimulationColdStart/persona/index.vue')
+      },
+      {
+        path: pathHeader + '/exam/test/testmangt/aiSimulationColdStart/evaluation',
+        name: 'AISimulationEvaluation',
+        component: () => import('@/views/page/taskMgmt/aiSimulationColdStart/evaluation/index.vue')
+      },
+      {
+        path: pathHeader + '/exam/test/testmangt/aiSimulationWarmStart/historicalAnswers',
+        name: 'AISimulationHistoricalAnswers',
+        component: () => import('@/views/page/taskMgmt/aiSimulationWarmStart/historicalAnswers/index.vue')
+      },
+      {
+        path: pathHeader + '/exam/test/testmangt/aiSimulationWarmStart/historicalScores',
+        name: 'AISimulationHistoricalScores',
+        component: () => import('@/views/page/taskMgmt/aiSimulationWarmStart/historicalScores/index.vue')
+      },
       //以上为临时测试页面
       {
         path: pathHeader + '/exam/test/taskMgmt/view',

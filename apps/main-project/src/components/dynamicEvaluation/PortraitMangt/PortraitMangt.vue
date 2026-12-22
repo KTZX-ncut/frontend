@@ -127,8 +127,6 @@ const courseId = ref('');
 
 const classroomId = ref('');
 
-const attendList = ref([]);
-
 // 进行浅比较数组
 const originList = ref([]);
 
@@ -176,8 +174,6 @@ const setNodeSort = (oldIndex, newIndex) => {
   portraitStore.setTestList([]);
   nextTick(async () => {
     portraitStore.setTestList(arr);
-    // 数据处理
-    attendList.value = portraitStore.testLists.map(item => item.paperId);
     // // 提交后后台数据进行排序
     rankingList.value = portraitStore.testLists.map(item => item.id);
   });
@@ -257,19 +253,18 @@ const handleConfirm = async () => {
 };
 
 const handleGenerate = async () => {
-  if (selectionData.value.length === 0) {
+  const configuredPaperIds = new Set(portraitStore.testLists.map(item => item.paperId));
+  const paperIdList = selectionData.value
+    .map(item => item.paperId)
+    .filter(paperId => paperId && configuredPaperIds.has(paperId));
+  if (paperIdList.length === 0) {
     ElMessage({
       type: 'warning',
-      message: '还未选择需要参与评价作业！'
+      message: '请选择需要参与评价的作业或实验！'
     });
     return;
   }
   generating.value = true;
-  // let arr = [];
-  const attendSet = new Set(attendList.value);
-  const arr = selectionData.value
-    .filter(item => attendSet.has(item.paperId))
-    .map(item => item.paperId);
 
   if (!arraysEqual(originList.value, rankingList.value)) {
     const { code, msg } = await portraitStore.fetchChangeOrder(
@@ -289,7 +284,7 @@ const handleGenerate = async () => {
     courseId.value,
     classroomId.value,
     [],
-    arr
+    paperIdList
   );
   if (code !== 200) {
     ElMessage({
@@ -345,10 +340,7 @@ onMounted(async () => {
   if (code === 200 && msg === 'success') {
     courseId.value = data;
   }
-  // attendList.value = portraitStore.testLists.map(item => item.paperId);
-  // rankingList.value = portraitStore.testLists.map(item => item.id);
   portraitStore.testLists.forEach(item => {
-    attendList.value.push(item.paperId);
     rankingList.value.push(item.id);
     originList.value.push(item.id);
   });
