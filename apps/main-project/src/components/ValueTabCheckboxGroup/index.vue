@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed } from "vue";
 
 const props = defineProps({
   modelValue: {
@@ -50,40 +50,28 @@ const categories = computed(() => {
 // 当前选中的tab
 const activeTabId = ref(null);
 
-// 当前tab下的子节点
+// 当前tab下的子节点。未选中一级时不回写默认项，否则取消会被立刻盖回
 const currentSubs = computed(() => {
   if (!activeTabId.value) {
-    // 如果没有选中tab，返回第一个tab的子节点
-    const firstCategory = categories.value[0];
-    if (firstCategory && firstCategory.subs) {
-      activeTabId.value = firstCategory.id;
-      return (firstCategory.subs || []).filter(item => item.level === 2);
-    }
     return [];
   }
   const category = props.treeData.find(item => item.id === activeTabId.value && item.level === 1);
   return (category?.subs || []).filter(item => item.level === 2);
 });
 
-// 初始化：默认选中第一个tab
-watch(
-  () => props.treeData,
-  (newData) => {
-    if (newData && newData.length && !activeTabId.value) {
-      const firstCategory = categories.value[0];
-      if (firstCategory) {
-        activeTabId.value = firstCategory.id;
-      }
-    }
-  },
-  { immediate: true }
-);
-
 const isSelected = (value) => {
   return props.modelValue.includes(value);
 };
 
 const handleTabClick = (tabId) => {
+  // 再点当前一级：取消一级，并同时取消二级
+  if (String(activeTabId.value) === String(tabId)) {
+    activeTabId.value = null;
+    emit("update:modelValue", []);
+    emit("change", []);
+    return;
+  }
+  // 点另一个一级：单选切换
   activeTabId.value = tabId;
 };
 
